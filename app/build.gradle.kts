@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.worldcup2026"
         minSdk = 24
         targetSdk = 34
-        versionCode = 97
-        versionName = "1.9.14"
+        versionCode = 98
+        versionName = "1.9.15"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -89,8 +89,9 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
-    // Unity Ads
-    implementation("com.unity3d.ads:unity-ads:4.12.2")
+    // Unity LevelPlay Mediation
+    implementation("com.unity3d.ads-mediation:mediation-sdk:8.7.0")
+    implementation("com.google.android.gms:play-services-ads-identifier:18.1.0")
 
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.0")

@@ -2,6 +2,8 @@ package com.example.worldcup2026.ui
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -9,34 +11,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.unity3d.ads.IUnityAdsInitializationListener
-import com.unity3d.ads.IUnityAdsLoadListener
-import com.unity3d.ads.IUnityAdsShowListener
-import com.unity3d.ads.UnityAds
-import com.unity3d.ads.UnityAdsLoadOptions
-import com.unity3d.ads.UnityAdsShowOptions
-import com.unity3d.services.banners.BannerView
-import com.unity3d.services.banners.UnityBannerSize
+import com.unity3d.mediation.LevelPlay
+import com.unity3d.mediation.LevelPlayAdError
+import com.unity3d.mediation.LevelPlayAdInfo
+import com.unity3d.mediation.LevelPlayAdSize
+import com.unity3d.mediation.LevelPlayConfiguration
+import com.unity3d.mediation.LevelPlayInitError
+import com.unity3d.mediation.LevelPlayInitListener
+import com.unity3d.mediation.LevelPlayInitRequest
+import com.unity3d.mediation.banner.LevelPlayBannerAdView
+import com.unity3d.mediation.banner.LevelPlayBannerAdViewListener
+import com.unity3d.mediation.interstitial.LevelPlayInterstitialAd
+import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener
+import com.unity3d.mediation.rewarded.LevelPlayReward
+import com.unity3d.mediation.rewarded.LevelPlayRewardedAd
+import com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener
 
 object UnityAdsManager {
-    const val GAME_ID = "800359844"
-    const val REWARDED_PLACEMENT_ID = "Rewarded_Android"
-    const val INTERSTITIAL_PLACEMENT_ID = "Intersticial_Android"
-    const val BANNER_PLACEMENT_ID = "Banner_Android"
-    val TEST_MODE: Boolean
-        get() = com.example.worldcup2026.BuildConfig.DEBUG
+    const val APP_KEY = "2a3974c3d"
+    const val REWARDED_AD_UNIT_ID = "iqyn98hhbdlj7pgu"
+    const val INTERSTITIAL_AD_UNIT_ID = "s3s09edgu2em13x8"
+    const val BANNER_AD_UNIT_ID = "gumft3sxfh332xah"
 
+    @Volatile
     private var isInitialized = false
+
+    @Volatile
     private var isInitializing = false
-    private var isRewardedLoaded = false
-    private var isRewardedLoading = false
-    private var isInterstitialLoaded = false
-    private var isInterstitialLoading = false
+
+    private var interstitialAd: LevelPlayInterstitialAd? = null
+    private var rewardedAd: LevelPlayRewardedAd? = null
+    private var pendingRewardGranted: (() -> Unit)? = null
+    private var pendingRewardFallback: (() -> Unit)? = null
+    private var pendingInterstitialComplete: (() -> Unit)? = null
+    private var pendingInterstitialFallback: (() -> Unit)? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     fun init(context: Context) {
-        if (UnityAds.isInitialized) {
-            isInitialized = true
-            isInitializing = false
+        if (isInitialized) {
             loadRewardedAd()
             loadInterstitialAd()
             return
@@ -44,21 +56,23 @@ object UnityAdsManager {
         if (isInitializing) return
         isInitializing = true
 
-        UnityAds.initialize(
+        val initRequest = LevelPlayInitRequest.Builder(APP_KEY).build()
+        LevelPlay.init(
             context.applicationContext,
-            GAME_ID,
-            TEST_MODE,
-            object : IUnityAdsInitializationListener {
-                override fun onInitializationComplete() {
-                    android.util.Log.d("UnityAdsManager", "✅ Unity Ads Inicializado con Éxito (GameID: $GAME_ID, TestMode: $TEST_MODE)")
+            initRequest,
+            object : LevelPlayInitListener {
+                override fun onInitSuccess(configuration: LevelPlayConfiguration) {
+                    android.util.Log.d("UnityAdsManager", "✅ LevelPlay Inicializado (AppKey: $APP_KEY)")
                     isInitialized = true
                     isInitializing = false
-                    loadRewardedAd()
-                    loadInterstitialAd()
+                    mainHandler.post {
+                        setupRewardedAd()
+                        setupInterstitialAd()
+                    }
                 }
 
-                override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError?, message: String?) {
-                    android.util.Log.e("UnityAdsManager", "❌ Error al inicializar Unity Ads: $error | $message")
+                override fun onInitFailed(error: LevelPlayInitError) {
+                    android.util.Log.e("UnityAdsManager", "❌ Error al inicializar LevelPlay: ${error.errorCode} | ${error.errorMessage}")
                     isInitialized = false
                     isInitializing = false
                 }
@@ -66,79 +80,118 @@ object UnityAdsManager {
         )
     }
 
+    private fun setupRewardedAd() {
+        if (rewardedAd != null) {
+            if (rewardedAd?.isAdReady() != true) rewardedAd?.loadAd()
+            return
+        }
+        rewardedAd = LevelPlayRewardedAd(REWARDED_AD_UNIT_ID).apply {
+            setListener(object : LevelPlayRewardedAdListener {
+                override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
+                    android.util.Log.d("UnityAdsManager", "✅ Video Recompensado CARGADO: ${adInfo.getAdUnitId()}")
+                }
+
+                override fun onAdLoadFailed(error: LevelPlayAdError) {
+                    android.util.Log.w("UnityAdsManager", "⚠️ Falló carga Video Recompensado: ${error.getErrorCode()} | ${error.getErrorMessage()}")
+                }
+
+                override fun onAdDisplayed(adInfo: LevelPlayAdInfo) {}
+
+                override fun onAdDisplayFailed(error: LevelPlayAdError, adInfo: LevelPlayAdInfo) {
+                    val fallback = pendingRewardFallback
+                    pendingRewardGranted = null
+                    pendingRewardFallback = null
+                    fallback?.invoke()
+                    loadAd()
+                }
+
+                override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
+
+                override fun onAdClosed(adInfo: LevelPlayAdInfo) {
+                    pendingRewardGranted = null
+                    pendingRewardFallback = null
+                    loadAd()
+                }
+
+                override fun onAdRewarded(reward: LevelPlayReward, adInfo: LevelPlayAdInfo) {
+                    val granted = pendingRewardGranted
+                    pendingRewardGranted = null
+                    pendingRewardFallback = null
+                    granted?.invoke()
+                }
+            })
+            loadAd()
+        }
+    }
+
+    private fun setupInterstitialAd() {
+        if (interstitialAd != null) {
+            if (interstitialAd?.isAdReady() != true) interstitialAd?.loadAd()
+            return
+        }
+        interstitialAd = LevelPlayInterstitialAd(INTERSTITIAL_AD_UNIT_ID).apply {
+            setListener(object : LevelPlayInterstitialAdListener {
+                override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
+                    android.util.Log.d("UnityAdsManager", "✅ Intersticial CARGADO: ${adInfo.getAdUnitId()}")
+                }
+
+                override fun onAdLoadFailed(error: LevelPlayAdError) {
+                    android.util.Log.w("UnityAdsManager", "⚠️ Falló carga Intersticial: ${error.getErrorCode()} | ${error.getErrorMessage()}")
+                }
+
+                override fun onAdDisplayed(adInfo: LevelPlayAdInfo) {}
+
+                override fun onAdDisplayFailed(error: LevelPlayAdError, adInfo: LevelPlayAdInfo) {
+                    val fallback = pendingInterstitialFallback
+                    pendingInterstitialComplete = null
+                    pendingInterstitialFallback = null
+                    fallback?.invoke()
+                    loadAd()
+                }
+
+                override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
+
+                override fun onAdClosed(adInfo: LevelPlayAdInfo) {
+                    val complete = pendingInterstitialComplete
+                    pendingInterstitialComplete = null
+                    pendingInterstitialFallback = null
+                    complete?.invoke()
+                    loadAd()
+                }
+            })
+            loadAd()
+        }
+    }
+
     fun loadRewardedAd() {
-        if (!UnityAds.isInitialized || isRewardedLoaded || isRewardedLoading) return
-        isRewardedLoading = true
-        android.util.Log.d("UnityAdsManager", "Intentando cargar Video Recompensado: $REWARDED_PLACEMENT_ID")
-        val loadOptions = UnityAdsLoadOptions()
-        UnityAds.load(REWARDED_PLACEMENT_ID, loadOptions, object : IUnityAdsLoadListener {
-            override fun onUnityAdsAdLoaded(placementId: String?) {
-                android.util.Log.d("UnityAdsManager", "✅ Video Recompensado CARGADO: $placementId")
-                isRewardedLoaded = true
-                isRewardedLoading = false
-            }
-            override fun onUnityAdsFailedToLoad(placementId: String?, error: UnityAds.UnityAdsLoadError?, message: String?) {
-                android.util.Log.w("UnityAdsManager", "⚠️ Falló carga Video Recompensado: $placementId | Error: $error | Msg: $message")
-                isRewardedLoaded = false
-                isRewardedLoading = false
-            }
-        })
+        if (!isInitialized) return
+        mainHandler.post { setupRewardedAd() }
     }
 
     fun loadInterstitialAd() {
-        if (!UnityAds.isInitialized || isInterstitialLoaded || isInterstitialLoading) return
-        isInterstitialLoading = true
-        android.util.Log.d("UnityAdsManager", "Intentando cargar Intersticial: $INTERSTITIAL_PLACEMENT_ID")
-        val loadOptions = UnityAdsLoadOptions()
-        UnityAds.load(INTERSTITIAL_PLACEMENT_ID, loadOptions, object : IUnityAdsLoadListener {
-            override fun onUnityAdsAdLoaded(placementId: String?) {
-                android.util.Log.d("UnityAdsManager", "✅ Intersticial CARGADO: $placementId")
-                isInterstitialLoaded = true
-                isInterstitialLoading = false
-            }
-            override fun onUnityAdsFailedToLoad(placementId: String?, error: UnityAds.UnityAdsLoadError?, message: String?) {
-                android.util.Log.w("UnityAdsManager", "⚠️ Falló carga Intersticial: $placementId | Error: $error | Msg: $message")
-                isInterstitialLoaded = false
-                isInterstitialLoading = false
-            }
-        })
+        if (!isInitialized) return
+        mainHandler.post { setupInterstitialAd() }
     }
 
     fun showRewardedAd(activity: Activity, onRewardGranted: () -> Unit, onFallback: () -> Unit) {
-        if (!UnityAds.isInitialized) {
+        if (!isInitialized) {
             init(activity)
             onFallback()
             return
         }
-        if (!isRewardedLoaded) {
+        val ad = rewardedAd
+        if (ad == null || !ad.isAdReady()) {
             loadRewardedAd()
             onFallback()
             return
         }
 
-        isRewardedLoaded = false
-        UnityAds.show(
-            activity,
-            REWARDED_PLACEMENT_ID,
-            UnityAdsShowOptions(),
-            object : IUnityAdsShowListener {
-                override fun onUnityAdsShowComplete(placementId: String?, state: UnityAds.UnityAdsShowCompletionState?) {
-                    if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
-                        onRewardGranted()
-                        Toast.makeText(activity, "🎉 ¡2 horas sin publicidad activadas!", Toast.LENGTH_SHORT).show()
-                    }
-                    loadRewardedAd()
-                }
-
-                override fun onUnityAdsShowFailure(placementId: String?, error: UnityAds.UnityAdsShowError?, message: String?) {
-                    loadRewardedAd()
-                    onFallback()
-                }
-
-                override fun onUnityAdsShowStart(placementId: String?) {}
-                override fun onUnityAdsShowClick(placementId: String?) {}
-            }
-        )
+        pendingRewardGranted = {
+            onRewardGranted()
+            Toast.makeText(activity, "🎉 ¡2 horas sin publicidad activadas!", Toast.LENGTH_SHORT).show()
+        }
+        pendingRewardFallback = onFallback
+        ad.showAd(activity)
     }
 
     fun showInterstitialAd(context: Context, onComplete: () -> Unit, onFallback: () -> Unit) {
@@ -147,38 +200,24 @@ object UnityAdsManager {
             onFallback()
             return
         }
-        if (!UnityAds.isInitialized) {
+        if (!isInitialized) {
             init(activity)
             onFallback()
             return
         }
-        if (!isInterstitialLoaded) {
+        val ad = interstitialAd
+        if (ad == null || !ad.isAdReady()) {
             loadInterstitialAd()
             onFallback()
             return
         }
 
-        isInterstitialLoaded = false
-        UnityAds.show(
-            activity,
-            INTERSTITIAL_PLACEMENT_ID,
-            UnityAdsShowOptions(),
-            object : IUnityAdsShowListener {
-                override fun onUnityAdsShowComplete(placementId: String?, state: UnityAds.UnityAdsShowCompletionState?) {
-                    onComplete()
-                    loadInterstitialAd()
-                }
-
-                override fun onUnityAdsShowFailure(placementId: String?, error: UnityAds.UnityAdsShowError?, message: String?) {
-                    loadInterstitialAd()
-                    onFallback()
-                }
-
-                override fun onUnityAdsShowStart(placementId: String?) {}
-                override fun onUnityAdsShowClick(placementId: String?) {}
-            }
-        )
+        pendingInterstitialComplete = onComplete
+        pendingInterstitialFallback = onFallback
+        ad.showAd(activity)
     }
+
+    fun isReady(): Boolean = isInitialized
 }
 
 @Composable
@@ -186,23 +225,32 @@ fun UnityBannerView(modifier: Modifier = Modifier, onBannerFailed: () -> Unit = 
     val context = androidx.compose.ui.platform.LocalContext.current
     val activity = context as? Activity
 
-    if (activity != null && UnityAds.isInitialized) {
+    if (activity != null && UnityAdsManager.isReady()) {
         AndroidView(
             modifier = modifier
                 .fillMaxWidth()
                 .height(50.dp),
             factory = { _ ->
-                BannerView(activity, UnityAdsManager.BANNER_PLACEMENT_ID, UnityBannerSize(320, 50)).apply {
-                    listener = object : BannerView.Listener() {
-                        override fun onBannerLoaded(bannerAdView: BannerView?) {
-                            android.util.Log.d("UnityAdsManager", "✅ Banner Unity CARGADO")
+                LevelPlayBannerAdView(activity, UnityAdsManager.BANNER_AD_UNIT_ID).apply {
+                    setAdSize(LevelPlayAdSize.BANNER)
+                    setBannerListener(object : LevelPlayBannerAdViewListener {
+                        override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
+                            android.util.Log.d("UnityAdsManager", "✅ Banner LevelPlay CARGADO")
                         }
-                        override fun onBannerFailedToLoad(bannerAdView: BannerView?, errorInfo: com.unity3d.services.banners.BannerErrorInfo?) {
-                            android.util.Log.w("UnityAdsManager", "⚠️ Falló Banner Unity: ${errorInfo?.errorCode} | ${errorInfo?.errorMessage}")
+
+                        override fun onAdLoadFailed(error: LevelPlayAdError) {
+                            android.util.Log.w("UnityAdsManager", "⚠️ Falló Banner LevelPlay: ${error.getErrorCode()} | ${error.getErrorMessage()}")
                             onBannerFailed()
                         }
-                    }
-                    load()
+
+                        override fun onAdDisplayed(adInfo: LevelPlayAdInfo) {}
+                        override fun onAdDisplayFailed(adInfo: LevelPlayAdInfo, error: LevelPlayAdError) {}
+                        override fun onAdClicked(adInfo: LevelPlayAdInfo) {}
+                        override fun onAdLeftApplication(adInfo: LevelPlayAdInfo) {}
+                        override fun onAdExpanded(adInfo: LevelPlayAdInfo) {}
+                        override fun onAdCollapsed(adInfo: LevelPlayAdInfo) {}
+                    })
+                    loadAd()
                 }
             },
             onRelease = { bannerView ->
