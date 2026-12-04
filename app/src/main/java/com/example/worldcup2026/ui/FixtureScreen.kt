@@ -323,6 +323,9 @@ fun DayFilteredFixture(
     val isPrimeraBOnly = remember(matches) {
         matches.isNotEmpty() && matches.all { it.tournament_id == 8 }
     }
+    val isPrimeraNacionalOnly = remember(matches) {
+        matches.isNotEmpty() && matches.all { it.tournament_id == 7 }
+    }
     val isLibertadoresOnly = remember(matches) {
         matches.isNotEmpty() && matches.all { it.tournament_id == 3 }
     }
@@ -520,6 +523,7 @@ fun DayFilteredFixture(
                                 isCopaArgentinaOnly -> getCopaArgentinaStageName(mDay)
                                 isFederalAOnly -> getFederalAStageName(mDay)
                                 isPrimeraBOnly -> getPrimeraBStageName(mDay)
+                                isPrimeraNacionalOnly -> getPrimeraNacionalStageName(mDay)
                                 isLibertadoresOnly -> getLibertadoresStageName(mDay)
                                 isSudamericanaOnly -> getSudamericanaStageName(mDay)
                                 isLigaProfesionalOnly || matches.any { it.tournament_id == 5 && it.matchday == mDay } -> when (mDay) {
@@ -893,7 +897,7 @@ fun MatchCard(
                 }
                 7 -> { // Primera Nacional
                     if (match.matchday != null && match.matchday > 0) {
-                        "Fecha ${match.matchday}"
+                        getPrimeraNacionalStageName(match.matchday)
                     } else if (!match.date.isNullOrBlank() && match.date.length >= 10) {
                         val dtStr = match.date.substring(0, 10)
                         when {
@@ -906,6 +910,7 @@ fun MatchCard(
                             dtStr in "2026-09-22".."2026-09-28" -> "Fecha 32"
                             dtStr in "2026-09-29".."2026-10-05" -> "Fecha 33"
                             dtStr in "2026-10-06".."2026-10-12" -> "Fecha 34"
+                            dtStr >= "2026-11-20" -> "Reducido"
                             else -> "Fecha 30"
                         }
                     } else "Fecha 30"

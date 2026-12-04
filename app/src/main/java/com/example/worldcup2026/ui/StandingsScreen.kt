@@ -3753,6 +3753,14 @@ fun getPrimeraBStageName(md: Int): String = when (md) {
     else -> "Fecha $md"
 }
 
+fun getPrimeraNacionalStageName(md: Int): String = when (md) {
+    101 -> "Reducido - Octavos"
+    102 -> "Reducido - Cuartos"
+    103 -> "Reducido - Semifinales"
+    104 -> "Reducido - Final"
+    else -> "Fecha $md"
+}
+
 fun getLibertadoresStageName(md: Int): String = when (md) {
     1 -> "Fase Previa 1"
     2 -> "Fase Previa 2"
