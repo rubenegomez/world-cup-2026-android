@@ -333,16 +333,45 @@ fun AdmobBanner(modifier: Modifier = Modifier) {
         else -> 2
     }
 
-    when (effectiveProvider) {
-        0 -> UnityBannerView(
-            modifier = modifier,
-            onBannerFailed = { unityFailed = true }
-        )
-        1 -> AdsterraBannerView(
-            modifier = modifier,
-            onBannerFailed = { adsterraFailed = true }
-        )
-        else -> HouseBannerFallback(modifier = modifier)
+    androidx.compose.foundation.layout.Box(modifier = modifier.fillMaxWidth()) {
+        when (effectiveProvider) {
+            0 -> UnityBannerView(
+                modifier = Modifier.fillMaxWidth(),
+                onBannerFailed = { unityFailed = true }
+            )
+            1 -> AdsterraBannerView(
+                modifier = Modifier.fillMaxWidth(),
+                onBannerFailed = { adsterraFailed = true }
+            )
+            else -> HouseBannerFallback(modifier = Modifier.fillMaxWidth())
+        }
+        val dotCount = when (effectiveProvider) {
+            0 -> 1
+            1 -> 2
+            else -> 3
+        }
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .align(androidx.compose.ui.Alignment.TopEnd)
+                .padding(top = 3.dp, end = 4.dp)
+                .background(
+                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f),
+                    androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+                )
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)
+        ) {
+            repeat(dotCount) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .size(4.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f),
+                            androidx.compose.foundation.shape.CircleShape
+                        )
+                )
+            }
+        }
     }
 }
 
