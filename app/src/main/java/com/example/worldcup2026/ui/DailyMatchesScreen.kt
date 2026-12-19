@@ -343,6 +343,8 @@ fun DailyMatchesScreen(
                         15 -> "⚽ ${getFederalAStageName(selectedMatchday!!).uppercase()}"
                         33 -> "🏆 RECOPA SUDAMERICANA"
                         34 -> "🏆 TROFEO DE CAMPEONES"
+                        26 -> "🏆 SUPERCOPA ARGENTINA"
+                        27 -> "🏆 SUPERCOPA INTERNACIONAL"
                         99 -> when (selectedMatchday) {
                             1 -> "🏆 FINAL · IDA"
                             2 -> "🏆 FINAL · VUELTA"
@@ -508,6 +510,8 @@ private fun resolveTournamentName(match: Match, context: android.content.Context
         contextText.contains("regional") || contextText.contains("trfa") -> "Torneo Regional Federal Amateur"
         contextText.contains("recopa") || tId == 33 -> "Recopa CONMEBOL Sudamericana"
         contextText.contains("trofeo de campeones") || tId == 34 -> "Trofeo de Campeones"
+        contextText.contains("supercopa argentina") || tId == 26 -> "Supercopa Argentina"
+        contextText.contains("supercopa internacional") || tId == 27 -> "Supercopa Internacional"
         contextText.contains("libertadores") -> "Copa CONMEBOL Libertadores"
         contextText.contains("sudamericana") -> "Copa CONMEBOL Sudamericana"
         contextText.contains("intercontinental") -> "Copa Intercontinental"

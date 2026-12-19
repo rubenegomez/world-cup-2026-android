@@ -339,9 +339,9 @@ fun StandingsScreen(
     val tabs = when (tournamentFormat) {
         TournamentFormat.WORLD_CUP              -> listOf("GRUPOS", "MEJORES TERCEROS", "GOLEADORES", "FIXTURE")
         TournamentFormat.ELIMINATORIAS_CONMEBOL -> listOf("TABLA ÚNICA", "GOLEADORES", "FIXTURE")
-        TournamentFormat.LIBERTADORES           -> listOf("GRUPOS", "FASE FINAL", "GOLEADORES", "FIXTURE")
-        TournamentFormat.SUDAMERICANA           -> listOf("GRUPOS", "FASE FINAL", "GOLEADORES", "FIXTURE")
-        TournamentFormat.LIGA_PROFESIONAL       -> listOf("ZONAS", "TABLA ANUAL", "PROMEDIOS", "GOLEADORES", "FIXTURE")
+        TournamentFormat.LIBERTADORES           -> listOf("GRUPOS", "FASE FINAL", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
+        TournamentFormat.SUDAMERICANA           -> listOf("GRUPOS", "FASE FINAL", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
+        TournamentFormat.LIGA_PROFESIONAL       -> listOf("ZONAS", "TABLA ANUAL", "PROMEDIOS", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
         TournamentFormat.PRIMERA_NACIONAL       -> listOf("ZONA A", "ZONA B", "TABLA GENERAL", "GOLEADORES", "FIXTURE")
         TournamentFormat.TORNEO_FEDERAL_A       -> listOf("CAMPEONATO A", "CAMPEONATO B", "REVÁLIDA A", "REVÁLIDA B", "GOLEADORES", "FIXTURE")
         TournamentFormat.PRIMERA_B              -> listOf("TABLA GENERAL", "REDUCIDO", "GOLEADORES", "FIXTURE")
@@ -507,6 +507,12 @@ fun StandingsScreen(
     // Efecto para cargar datos según la pestaña seleccionada
     LaunchedEffect(currentTabTitle, tournamentId) {
         when (currentTabTitle) {
+            "COPAS Y FINALES" -> {
+                if (tournamentId == 5 && annualStandings == null) {
+                    try { annualStandings = NetworkModule.apiService.getAnnualStandings(tournamentId) }
+                    catch (_: Exception) { }
+                }
+            }
             "TABLA ANUAL" -> {
                 isLoadingAnnual = true
                 try {
@@ -705,12 +711,19 @@ fun StandingsScreen(
                     }
                 }
                 "COPAS Y FINALES" -> {
-                    LigaCopasYFinalesView(
-                        matches = matches,
-                        teamsByGroup = teamsByGroup,
-                        annualStandings = annualStandings ?: emptyList(),
-                        onMatchClick = onNavigateToMatch
-                    )
+                    if (tournamentFormat == TournamentFormat.LIBERTADORES || tournamentFormat == TournamentFormat.SUDAMERICANA) {
+                        ConmebolCopasYFinalesView(
+                            allMatches = matches,
+                            onMatchClick = onNavigateToMatch
+                        )
+                    } else {
+                        LigaCopasYFinalesView(
+                            matches = matches,
+                            teamsByGroup = teamsByGroup,
+                            annualStandings = annualStandings ?: emptyList(),
+                            onMatchClick = onNavigateToMatch
+                        )
+                    }
                 }
                 "MEJORES TERCEROS" -> {
                     val thirdPlaceTeams = remember(teamsByGroup, matches) {
@@ -1841,6 +1854,30 @@ fun AnnualStandingsTable(
         }
 
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+        adjustedStandings.firstOrNull()?.let { leader ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700).copy(alpha = 0.12f)),
+                border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFFFFD700).copy(alpha = 0.5f)),
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                    Text(
+                        text = "🏆 CAMPEONATO DE LIGA (TABLA ANUAL): ${leader.team_name}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFFD700)
+                    )
+                    Text(
+                        text = "Sin final · Lo gana el 1.° de Apertura + Clausura (${leader.pts} pts) · Clasifica a Supercopa Internacional",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
+                }
+            }
+        }
 
         val badgesByName = remember(qualificationSummary) {
             qualificationSummary?.annual_badges?.associateBy {
@@ -3483,35 +3520,35 @@ fun LigaCopasYFinalesView(
             )
         }
 
-        // 2. Supercopa Internacional 2026/27
-        item {
-            CopaFinalCard(
-                title = "SUPERCOPA INTERNACIONAL 2026/27",
-                subTitle = "1.° Tabla Anual vs. Ganador Trofeo de Campeones",
-                team1 = supercopaInt2027Match?.homeTeam ?: bestAnnualTeam,
-                team1Seed = "1.° Tabla Anual Acumulada 2026",
-                team2 = supercopaInt2027Match?.awayTeam ?: trofeoCampeonesWinner,
-                team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
-                venue = supercopaInt2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "Sede Neutral / Internacional · 2027",
-                officialBadge = "Clasifica por Tabla Anual",
-                match = supercopaInt2027Match,
-                onClick = { if (supercopaInt2027Match != null) onMatchClick(supercopaInt2027Match) }
-            )
-        }
-
-        // 3. Supercopa Argentina 2026/27
+        // 2. Supercopa Argentina 2026/27
         item {
             CopaFinalCard(
                 title = "SUPERCOPA ARGENTINA 2026/27",
-                subTitle = "Campeón Copa Argentina vs. Ganador Trofeo de Campeones",
+                subTitle = "Ganador del Trofeo de Campeones vs. Campeón de la Copa Argentina",
                 team1 = supercopaArg2027Match?.homeTeam ?: copaArgChampion,
                 team1Seed = "Campeón Copa Argentina 2026",
                 team2 = supercopaArg2027Match?.awayTeam ?: trofeoCampeonesWinner,
                 team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
-                venue = supercopaArg2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "Sede Neutral AFA · 2027",
+                venue = supercopaArg2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "A confirmar por AFA · 2027",
                 officialBadge = "Copa Nacional Oficial AFA",
                 match = supercopaArg2027Match,
                 onClick = { if (supercopaArg2027Match != null) onMatchClick(supercopaArg2027Match) }
+            )
+        }
+
+        // 3. Supercopa Internacional 2026/27
+        item {
+            CopaFinalCard(
+                title = "SUPERCOPA INTERNACIONAL 2026/27",
+                subTitle = "Ganador del Trofeo de Campeones vs. Campeón de Liga (Tabla Anual)",
+                team1 = supercopaInt2027Match?.homeTeam ?: bestAnnualTeam,
+                team1Seed = "Campeón de Liga (1.° Tabla Anual 2026)",
+                team2 = supercopaInt2027Match?.awayTeam ?: trofeoCampeonesWinner,
+                team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
+                venue = supercopaInt2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "A confirmar por AFA · 2027",
+                officialBadge = "Campeón de Liga · Anual",
+                match = supercopaInt2027Match,
+                onClick = { if (supercopaInt2027Match != null) onMatchClick(supercopaInt2027Match) }
             )
         }
 
@@ -3531,7 +3568,7 @@ fun LigaCopasYFinalesView(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Clasificados: ${copaArgChampion.name}, ${supercopa2025Winner.name} y ${rosarioCentralTeam.name}. Formato 1 rueda en sede neutral, sin empates (3 pts victoria / 2 pts penales / 1 pt derrota penales). Fecha a confirmar 2027.",
+                        text = "Estreno postergado para 2027 · Triangular entre campeones de Copa Argentina (${copaArgChampion.name}), Supercopa Argentina (${supercopa2025Winner.name}) y Supercopa Internacional (${rosarioCentralTeam.name}). 1 rueda neutral, sin empates (3 pts victoria / 2 pts penales / 1 pt derrota penales).",
                         style = MaterialTheme.typography.bodySmall,
                         fontSize = 11.sp,
                         color = Color.White.copy(alpha = 0.85f)

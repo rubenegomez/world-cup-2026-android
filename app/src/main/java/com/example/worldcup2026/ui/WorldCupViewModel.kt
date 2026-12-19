@@ -243,7 +243,8 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
                 if (conn.responseCode == 200) {
                     val json = conn.inputStream.bufferedReader().use { it.readText() }
                     val root = org.json.JSONObject(json)
-                    val obj = root.optJSONObject("arena_prode") ?: return@launch
+                    val channelKey = if (com.example.worldcup2026.BuildConfig.IS_BETA) "arena_prode_beta" else "arena_prode"
+                    val obj = root.optJSONObject(channelKey) ?: return@launch
                     val serverVersionCode = obj.optInt("versionCode", 0)
                     val notes = obj.optString("releaseNotes", "Nuevas mejoras y correcciones disponibles.")
                     

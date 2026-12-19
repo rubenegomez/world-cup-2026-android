@@ -56,6 +56,11 @@ class WorldCupMessagingService : FirebaseMessagingService() {
                     return
                 }
 
+                // En compilación Beta, ignorar pushes de actualización dirigidos únicamente a la versión oficial
+                if (com.example.worldcup2026.BuildConfig.IS_BETA && (downloadUrl == null || !downloadUrl.contains("beta", ignoreCase = true))) {
+                    return
+                }
+
                 sendUpdateNotification(updateTitle, updateBody, downloadUrl ?: "https://ellocodelpedal.duckdns.org/download/ArenaProde.apk")
                 return
             }

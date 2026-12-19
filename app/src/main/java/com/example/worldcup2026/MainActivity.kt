@@ -132,6 +132,7 @@ class MainActivity : ComponentActivity() {
         val type = intent.getStringExtra("type")
         val downloadUrl = intent.getStringExtra("downloadUrl") ?: "https://ellocodelpedal.duckdns.org/download/ArenaProde.apk"
         if (type == "app_update" || intent.hasExtra("versionCode")) {
+            if (BuildConfig.IS_BETA && !downloadUrl.contains("beta", ignoreCase = true)) return
             try {
                 val browserIntent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(downloadUrl))
                 startActivity(browserIntent)
