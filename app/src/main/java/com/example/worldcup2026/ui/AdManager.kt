@@ -135,6 +135,7 @@ object AdManager {
     }
 
     private fun isAdFreeActive(context: Context): Boolean {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA) return true
         return try {
             val prefs = context.getSharedPreferences("world_cup_prefs", Context.MODE_PRIVATE)
             val adFreeUntil = prefs.getLong("ad_free_until", 0L)
@@ -146,6 +147,10 @@ object AdManager {
 
     // Rotación de Recompensas: 0 -> Unity Ads, 1 -> Adsterra (Smartlink), 2 -> Videos Propios
     fun showRewardedAd(context: Context, onRewardGranted: () -> Unit) {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+            onRewardGranted()
+            return
+        }
         val activity = context as? Activity ?: run {
             onRewardGranted()
             return

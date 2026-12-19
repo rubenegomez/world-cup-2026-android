@@ -48,6 +48,7 @@ object UnityAdsManager {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun init(context: Context) {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA) return
         if (isInitialized) {
             loadRewardedAd()
             loadInterstitialAd()
@@ -164,11 +165,13 @@ object UnityAdsManager {
     }
 
     fun loadRewardedAd() {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA) return
         if (!isInitialized) return
         mainHandler.post { setupRewardedAd() }
     }
 
     fun loadInterstitialAd() {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA) return
         if (!isInitialized) return
         mainHandler.post { setupInterstitialAd() }
     }

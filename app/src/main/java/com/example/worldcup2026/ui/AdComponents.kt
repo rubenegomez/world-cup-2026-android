@@ -942,6 +942,7 @@ fun VipStatsDialog(match: Match, onDismiss: () -> Unit) {
                                     31 -> "Messi Cup"
                                     32 -> "Mundial Sub-20"
                                     33 -> "Recopa Sudamericana"
+                                    34 -> "Trofeo de Campeones"
                                     else -> "Torneo Oficial"
                                 }
 

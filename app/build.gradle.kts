@@ -39,13 +39,23 @@ android {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             isCrunchPngs = false
+            buildConfigField("boolean", "IS_BETA", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
+        create("beta") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            buildConfigField("boolean", "IS_BETA", "true")
+            signingConfig = signingConfigs.getByName("release")
+        }
         debug {
             // Usa la firma de debug por defecto
+            buildConfigField("boolean", "IS_BETA", "true")
         }
     }
     compileOptions {

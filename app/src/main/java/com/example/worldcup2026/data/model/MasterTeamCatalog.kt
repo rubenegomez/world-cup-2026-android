@@ -26,6 +26,7 @@ object MasterTeamCatalog {
         MasterTournament(7, "Torneo Primera Nacional", "Primera Nacional", "AFA", isActive = true, logoUrl = "https://a.espncdn.com/i/leaguelogos/soccer/500/78.png"),
         MasterTournament(15, "Torneo Federal A", "Federal A", "AFA", isActive = true, logoUrl = "https://a.espncdn.com/i/leaguelogos/soccer/500/2281.png"),
         MasterTournament(8, "Primera B Metropolitana", "Primera B Metro", "AFA", isActive = true, logoUrl = "https://a.espncdn.com/i/leaguelogos/soccer/500/79.png"),
+        MasterTournament(34, "Trofeo de Campeones", "Trofeo de Campeones", "AFA", isActive = true, logoUrl = "https://imagecache.365scores.com/image/upload/f_png,w_80,h_80,c_limit,q_auto:eco,d_Competitions:default1.png/v7/Competitions/7285"),
         MasterTournament(19, "Amistosos AFA", "Amistosos AFA", "AFA", isActive = false, logoUrl = "https://a.espncdn.com/i/leaguelogos/soccer/500/1.png"),
 
         // CONMEBOL

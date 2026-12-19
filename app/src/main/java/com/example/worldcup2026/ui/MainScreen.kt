@@ -72,7 +72,7 @@ fun MainScreen(
             nowMillis = System.currentTimeMillis()
         }
     }
-    val isAdsEnabled = nowMillis > adFreeUntil
+    val isAdsEnabled = !com.example.worldcup2026.BuildConfig.IS_BETA && (nowMillis > adFreeUntil)
     
     val celebrationMatch by viewModel.celebrationMatch
     
