@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -3330,13 +3331,27 @@ fun LigaCopasYFinalesView(
     annualStandings: List<AnnualStandingDto>,
     onMatchClick: (Match) -> Unit = {}
 ) {
-    val allTeams = remember(teamsByGroup) {
-        (teamsByGroup["Zona A"].orEmpty() + teamsByGroup["Zona B"].orEmpty()).distinctBy { it.name.trim().lowercase() }
+    val allTeams = remember(teamsByGroup, matches) {
+        (teamsByGroup["Zona A"].orEmpty() +
+            teamsByGroup["Zona B"].orEmpty() +
+            matches.flatMap { listOf(it.homeTeam, it.awayTeam) })
+            .distinctBy { it.name.trim().lowercase() }
     }
-    
+
     val belgranoTeam = remember(allTeams) {
         allTeams.find { it.name.contains("Belgrano", ignoreCase = true) }
             ?: Team(id = 8304, name = "Belgrano (Córdoba)", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/4.png", group = "Zona B")
+    }
+
+    val clausuraFinalMatch = remember(matches) {
+        matches.filter { it.tournament_id == 5 && it.matchday == 20 }
+            .maxByOrNull { it.date ?: "" }
+    }
+
+    val clausuraChampion = remember(clausuraFinalMatch, allTeams) {
+        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(clausuraFinalMatch)
+            ?: allTeams.find { it.name.contains("River Plate", ignoreCase = true) }
+            ?: Team(id = 8321, name = "River Plate", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/16.png", group = "Zona B")
     }
 
     val bestAnnualTeam = remember(annualStandings, allTeams) {
@@ -3350,40 +3365,68 @@ fun LigaCopasYFinalesView(
         }
     }
 
-    fun findCopaMatch(keywords: List<String>, tIds: List<Int>): Match? {
-        return matches.firstOrNull { m ->
-            (m.tournament_id in tIds) || keywords.any { kw ->
-                (m.stadium?.contains(kw, ignoreCase = true) == true) ||
-                (m.city?.contains(kw, ignoreCase = true) == true)
-            }
-        }
+    val copaArgFinalMatch = remember(matches) {
+        matches.filter { it.tournament_id == 6 && it.matchday == 6 }
+            .maxByOrNull { it.date ?: "" }
     }
 
-    val trofeoCampeonesMatch = remember(matches) { findCopaMatch(listOf("Trofeo de Campeones", "Campeones"), listOf(25, 28)) }
-    val supercopaIntMatch = remember(matches) { findCopaMatch(listOf("Supercopa Internacional"), listOf(27)) }
-    val supercopaArgMatch = remember(matches) { findCopaMatch(listOf("Supercopa Argentina"), listOf(26)) }
+    val copaArgChampion = remember(copaArgFinalMatch, allTeams, bestAnnualTeam) {
+        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(copaArgFinalMatch)
+            ?: allTeams.find { it.name.contains("Boca", ignoreCase = true) }
+            ?: bestAnnualTeam
+    }
 
     val estudiantesTeam = remember(allTeams) {
-        allTeams.find { it.name.contains("Estudiantes", ignoreCase = true) && !it.name.contains("Río Cuarto", ignoreCase = true) && !it.name.contains("Buenos Aires", ignoreCase = true) }
+        allTeams.find {
+            it.name.contains("Estudiantes", ignoreCase = true) &&
+                !it.name.contains("Río Cuarto", ignoreCase = true) &&
+                !it.name.contains("Rio Cuarto", ignoreCase = true) &&
+                !it.name.contains("Buenos Aires", ignoreCase = true)
+        } ?: Team(id = 8310, name = "Estudiantes de La Plata", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/8.png", group = "Zona A")
     }
-    val indRivadaviaTeam = remember(allTeams) {
-        allTeams.find { it.name.contains("Independiente Rivadavia", ignoreCase = true) }
-    }
-    val scTeam1 = supercopaArgMatch?.homeTeam ?: estudiantesTeam
-    val scTeam2 = supercopaArgMatch?.awayTeam ?: indRivadaviaTeam
 
-    val supercopaWinner = remember(supercopaArgMatch, scTeam1, scTeam2) {
-        if (supercopaArgMatch != null && supercopaArgMatch.status.uppercase() in listOf("FINISHED", "FT", "FINALIZADO")) {
-            val h = supercopaArgMatch.homeScore ?: 0
-            val a = supercopaArgMatch.awayScore ?: 0
-            if (h > a) supercopaArgMatch.homeTeam ?: scTeam1
-            else if (a > h) supercopaArgMatch.awayTeam ?: scTeam2
-            else {
-                val hp = supercopaArgMatch.homePenalties ?: 0
-                val ap = supercopaArgMatch.awayPenalties ?: 0
-                if (hp > ap) supercopaArgMatch.homeTeam ?: scTeam1 else supercopaArgMatch.awayTeam ?: scTeam2
-            }
-        } else null
+    val rosarioCentralTeam = remember(allTeams) {
+        allTeams.find { it.name.contains("Rosario Central", ignoreCase = true) }
+            ?: Team(id = 8322, name = "Rosario Central", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/17.png", group = "Zona B")
+    }
+
+    val trofeoCampeonesMatch = remember(matches) {
+        matches.filter {
+            it.tournament_id in listOf(34, 25, 28) ||
+                it.city?.contains("Trofeo de Campeones", ignoreCase = true) == true ||
+                it.stadium?.contains("Trofeo de Campeones", ignoreCase = true) == true
+        }.maxByOrNull { it.date ?: "" }
+    }
+
+    val trofeoCampeonesWinner = remember(trofeoCampeonesMatch) {
+        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(trofeoCampeonesMatch)
+    }
+
+    val supercopaInt2027Match = remember(matches) {
+        matches.filter {
+            (it.tournament_id == 27 || it.city?.contains("Supercopa Internacional", ignoreCase = true) == true) &&
+                (it.date ?: "") >= "2026-12-20"
+        }.maxByOrNull { it.date ?: "" }
+    }
+
+    val supercopaArg2027Match = remember(matches) {
+        matches.filter {
+            (it.tournament_id == 26 || it.city?.contains("Supercopa Argentina", ignoreCase = true) == true) &&
+                (it.date ?: "") >= "2026-12-20"
+        }.maxByOrNull { it.date ?: "" }
+    }
+
+    val supercopaArg2025Match = remember(matches) {
+        matches.filter {
+            (it.tournament_id == 5 && it.matchday == 105) ||
+                ((it.city?.contains("Supercopa Argentina", ignoreCase = true) == true ||
+                    it.stadium?.contains("Supercopa Argentina", ignoreCase = true) == true) &&
+                    (it.date ?: "") < "2026-12-20")
+        }.maxByOrNull { it.date ?: "" }
+    }
+
+    val supercopa2025Winner = remember(supercopaArg2025Match, estudiantesTeam) {
+        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(supercopaArg2025Match) ?: estudiantesTeam
     }
 
     LazyColumn(
@@ -3414,68 +3457,150 @@ fun LigaCopasYFinalesView(
             }
         }
 
-        // 1. Trofeo de Campeones
+        // 1. Trofeo de Campeones 2026
         item {
+            val tcTeam1 = trofeoCampeonesMatch?.homeTeam ?: clausuraChampion
+            val tcTeam2 = trofeoCampeonesMatch?.awayTeam ?: belgranoTeam
+            val tcVenue = listOfNotNull(
+                trofeoCampeonesMatch?.stadium?.takeIf { it.isNotBlank() },
+                "Córdoba"
+            ).distinct().joinToString(" · ").ifBlank { "Estadio Mario Alberto Kempes · Córdoba" }
+            val tcBadge = if (trofeoCampeonesMatch?.date?.startsWith("2026-12-19") == true &&
+                trofeoCampeonesMatch.status.equals("Scheduled", ignoreCase = true)
+            ) "Hoy 19:30 hs · Final Única" else "Título Oficial de Liga"
+
             CopaFinalCard(
-                title = "TROFEO DE CAMPEONES",
+                title = "TROFEO DE CAMPEONES 2026",
                 subTitle = "Campeón Apertura vs. Campeón Clausura",
-                team1 = belgranoTeam,
-                team1Seed = "Campeón Torneo Apertura",
-                team2 = null,
-                team2Seed = "Campeón Torneo Clausura (A definir)",
-                venue = "Estadio Madre de Ciudades (Santiago del Estero)",
-                officialBadge = "Título Oficial de Liga",
+                team1 = tcTeam1,
+                team1Seed = if (tcTeam1.name.contains("Belgrano", ignoreCase = true)) "Campeón Torneo Apertura 2026" else "Campeón Torneo Clausura 2026",
+                team2 = tcTeam2,
+                team2Seed = if (tcTeam2.name.contains("Belgrano", ignoreCase = true)) "Campeón Torneo Apertura 2026" else "Campeón Torneo Clausura 2026",
+                venue = tcVenue,
+                officialBadge = tcBadge,
                 match = trofeoCampeonesMatch,
                 onClick = { if (trofeoCampeonesMatch != null) onMatchClick(trofeoCampeonesMatch) }
             )
         }
 
-        // 2. Supercopa Internacional
+        // 2. Supercopa Internacional 2026/27
         item {
             CopaFinalCard(
-                title = "SUPERCOPA INTERNACIONAL",
-                subTitle = "Ganador Trofeo de Campeones vs. 1.° Tabla Anual",
-                team1 = bestAnnualTeam,
-                team1Seed = "1.° Puesto Tabla Anual Acumulada",
-                team2 = null,
-                team2Seed = "Campeón Trofeo de Campeones",
-                venue = "Estadio Internacional / Neutral",
+                title = "SUPERCOPA INTERNACIONAL 2026/27",
+                subTitle = "1.° Tabla Anual vs. Ganador Trofeo de Campeones",
+                team1 = supercopaInt2027Match?.homeTeam ?: bestAnnualTeam,
+                team1Seed = "1.° Tabla Anual Acumulada 2026",
+                team2 = supercopaInt2027Match?.awayTeam ?: trofeoCampeonesWinner,
+                team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
+                venue = supercopaInt2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "Sede Neutral / Internacional · 2027",
                 officialBadge = "Clasifica por Tabla Anual",
-                match = supercopaIntMatch,
-                onClick = { if (supercopaIntMatch != null) onMatchClick(supercopaIntMatch) }
+                match = supercopaInt2027Match,
+                onClick = { if (supercopaInt2027Match != null) onMatchClick(supercopaInt2027Match) }
             )
         }
 
-        // 3. Supercopa Argentina
+        // 3. Supercopa Argentina 2026/27
         item {
             CopaFinalCard(
-                title = "SUPERCOPA ARGENTINA",
-                subTitle = "Ganador Trofeo de Campeones vs. Campeón Copa Argentina",
-                team1 = scTeam1,
-                team1Seed = "Ganador Trofeo de Campeones",
-                team2 = scTeam2,
-                team2Seed = "Campeón Copa Argentina",
-                venue = supercopaArgMatch?.stadium ?: "Estadio Julio César Villagra (Córdoba)",
+                title = "SUPERCOPA ARGENTINA 2026/27",
+                subTitle = "Campeón Copa Argentina vs. Ganador Trofeo de Campeones",
+                team1 = supercopaArg2027Match?.homeTeam ?: copaArgChampion,
+                team1Seed = "Campeón Copa Argentina 2026",
+                team2 = supercopaArg2027Match?.awayTeam ?: trofeoCampeonesWinner,
+                team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
+                venue = supercopaArg2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "Sede Neutral AFA · 2027",
                 officialBadge = "Copa Nacional Oficial AFA",
-                match = supercopaArgMatch,
-                onClick = { if (supercopaArgMatch != null) onMatchClick(supercopaArgMatch) }
+                match = supercopaArg2027Match,
+                onClick = { if (supercopaArg2027Match != null) onMatchClick(supercopaArg2027Match) }
             )
         }
 
-        // 4. Recopa de Campeones / Trofeo de Liga
+        // 4. Recopa de Campeones (Triangular Oficial AFA)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text(
+                        text = "🏆 RECOPA DE CAMPEONES · TRIANGULAR AFA",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFFD54F)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Clasificados: ${copaArgChampion.name}, ${supercopa2025Winner.name} y ${rosarioCentralTeam.name}. Formato 1 rueda en sede neutral, sin empates (3 pts victoria / 2 pts penales / 1 pt derrota penales). Fecha a confirmar 2027.",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 11.sp,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
+                }
+            }
+        }
+
         item {
             CopaFinalCard(
-                title = "RECOPA DE CAMPEONES / TROFEO DE LIGA",
-                subTitle = "Cruces y desempates clasificatorios de temporada",
-                team1 = supercopaWinner,
-                team1Seed = if (supercopaWinner != null) "Campeón Supercopa Argentina (${supercopaWinner.name})" else "Campeón Supercopa Argentina (Estudiantes o Ind. Rivadavia)",
-                team2 = null,
-                team2Seed = "Finalista de Temporada",
-                venue = "Sede Neutral Designada por AFA",
-                officialBadge = "Desempates AFA",
+                title = "RECOPA DE CAMPEONES · PARTIDO 1",
+                subTitle = "Triangular Oficial AFA · Fecha 1",
+                team1 = copaArgChampion,
+                team1Seed = "Campeón Copa Argentina 2026",
+                team2 = supercopa2025Winner,
+                team2Seed = "Campeón Supercopa Argentina",
+                venue = "Sede Neutral Designada por AFA · 2027",
+                officialBadge = "Triangular AFA",
                 match = null,
                 onClick = {}
             )
+        }
+
+        item {
+            CopaFinalCard(
+                title = "RECOPA DE CAMPEONES · PARTIDO 2",
+                subTitle = "Triangular Oficial AFA · Fecha 2",
+                team1 = copaArgChampion,
+                team1Seed = "Campeón Copa Argentina 2026",
+                team2 = rosarioCentralTeam,
+                team2Seed = "Campeón Supercopa Internacional",
+                venue = "Sede Neutral Designada por AFA · 2027",
+                officialBadge = "Triangular AFA",
+                match = null,
+                onClick = {}
+            )
+        }
+
+        item {
+            CopaFinalCard(
+                title = "RECOPA DE CAMPEONES · PARTIDO 3",
+                subTitle = "Triangular Oficial AFA · Fecha 3",
+                team1 = supercopa2025Winner,
+                team1Seed = "Campeón Supercopa Argentina",
+                team2 = rosarioCentralTeam,
+                team2Seed = "Campeón Supercopa Internacional",
+                venue = "Sede Neutral Designada por AFA · 2027",
+                officialBadge = "Triangular AFA",
+                match = null,
+                onClick = {}
+            )
+        }
+
+        // 5. Supercopa Argentina (Edición Disputada · 12/11/2026)
+        if (supercopaArg2025Match != null) {
+            item {
+                CopaFinalCard(
+                    title = "SUPERCOPA ARGENTINA (DISPUTADA · 12/11/2026)",
+                    subTitle = "Edición 2025 · Clasificatorio a Recopa de Campeones",
+                    team1 = supercopaArg2025Match.homeTeam,
+                    team1Seed = "Campeón",
+                    team2 = supercopaArg2025Match.awayTeam,
+                    team2Seed = "Subcampeón",
+                    venue = supercopaArg2025Match.stadium?.takeIf { it.isNotBlank() } ?: "Estadio Julio César Villagra (Córdoba)",
+                    officialBadge = "Disputada · Pase a Recopa",
+                    match = supercopaArg2025Match,
+                    onClick = { onMatchClick(supercopaArg2025Match) }
+                )
+            }
         }
     }
 }
@@ -3566,7 +3691,9 @@ fun CopaFinalCard(
                         color = MaterialTheme.colorScheme.outline
                     )
                 }
-                val score1 = match?.homeScore?.toString() ?: "-"
+                val score1 = match?.homeScore?.let { sc ->
+                    if (match.homePenalties != null && match.awayPenalties != null) "$sc (${match.homePenalties})" else "$sc"
+                } ?: "-"
                 Text(
                     text = score1,
                     style = MaterialTheme.typography.titleMedium,
@@ -3608,7 +3735,9 @@ fun CopaFinalCard(
                         color = MaterialTheme.colorScheme.outline
                     )
                 }
-                val score2 = match?.awayScore?.toString() ?: "-"
+                val score2 = match?.awayScore?.let { sc ->
+                    if (match.homePenalties != null && match.awayPenalties != null) "$sc (${match.awayPenalties})" else "$sc"
+                } ?: "-"
                 Text(
                     text = score2,
                     style = MaterialTheme.typography.titleMedium,
@@ -3619,29 +3748,48 @@ fun CopaFinalCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Sede / Estadio
+            // Sede / Estadio + Fecha
+            val displayDateShort = match?.date?.takeIf { it.isNotBlank() }?.let { raw ->
+                try {
+                    val datePart = raw.take(10)
+                    val parts = datePart.split("-")
+                    val formatted = if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else datePart
+                    val timePart = if (raw.length >= 16) raw.substring(11, 16) else ""
+                    if (timePart.isNotBlank()) "$formatted $timePart hs" else formatted
+                } catch (_: Exception) {
+                    raw
+                }
+            }
+            val footerText = listOfNotNull(displayDateShort, venue.takeIf { it.isNotBlank() }).joinToString(" · ")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "🏟️ $venue",
+                    text = "🏟️ $footerText",
                     style = MaterialTheme.typography.labelSmall,
                     fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.outline
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(8.dp))
                 val statusText = when {
-                    match?.isFutureMatch() == true -> "PROGRAMADA"
-                    match?.status?.equals("Finished", ignoreCase = true) == true -> "FINALIZADO"
-                    match?.status?.contains("Live", ignoreCase = true) == true -> "EN VIVO"
+                    match == null -> "A CONFIRMAR"
+                    match.status.uppercase() in listOf("LIVE", "HALFTIME", "ENTRETIEMPO", "PAUSA", "PAUSE", "IN_PROGRESS") -> "EN VIVO"
+                    match.status.equals("Finished", ignoreCase = true) || match.status.uppercase() in listOf("FT", "FINALIZADO") -> "FINALIZADO"
                     else -> "PROGRAMADA"
                 }
                 Text(
                     text = statusText,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (statusText == "EN VIVO") Color(0xFF00E676) else Color.White.copy(alpha = 0.6f)
+                    color = when (statusText) {
+                        "EN VIVO" -> Color(0xFF00E676)
+                        "A CONFIRMAR" -> Color(0xFFFFB74D)
+                        else -> Color.White.copy(alpha = 0.6f)
+                    }
                 )
             }
         }
@@ -3835,13 +3983,15 @@ fun ConmebolCopasYFinalesView(
     }
 
     val recopaMatches = remember(allMatches) {
-        allMatches.filter {
+        val allRecopa = allMatches.filter {
             it.tournament_id == 33 ||
                 (it.tournament_id != 5 && (
                     it.stadium?.contains("Recopa", ignoreCase = true) == true ||
                     it.city?.contains("Recopa", ignoreCase = true) == true
                 ))
         }.sortedBy { it.date ?: "" }
+        val latestYear = allRecopa.mapNotNull { it.date?.take(4)?.takeIf { y -> y.length == 4 && y.all(Char::isDigit) } }.maxOrNull()
+        if (latestYear != null) allRecopa.filter { it.date?.startsWith(latestYear) == true } else allRecopa
     }
 
     LazyColumn(
@@ -3873,10 +4023,10 @@ fun ConmebolCopasYFinalesView(
         }
 
         if (recopaMatches.size >= 2) {
-            items(recopaMatches) { m ->
-                val legTitle = when (m.matchday) {
-                    1 -> "RECOPA SUDAMERICANA · IDA"
-                    2 -> "RECOPA SUDAMERICANA · VUELTA"
+            itemsIndexed(recopaMatches) { idx, m ->
+                val legTitle = when (idx) {
+                    0 -> "RECOPA SUDAMERICANA · IDA"
+                    1 -> "RECOPA SUDAMERICANA · VUELTA"
                     else -> "RECOPA SUDAMERICANA"
                 }
                 val venueStr = listOfNotNull(
@@ -4186,7 +4336,7 @@ fun TournamentFixtureView(
             )
         } else if (selectedMatchday == 105) {
             LigaCopasYFinalesView(
-                matches = allMatches,
+                matches = globalMatches,
                 teamsByGroup = teamsByGroup,
                 annualStandings = annualStandings,
                 onMatchClick = onMatchClick

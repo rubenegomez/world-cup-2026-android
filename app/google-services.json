@@ -49,6 +49,51 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1087567707485:android:49b73669a2482a766f7cb4",
+        "android_client_info": {
+          "package_name": "com.example.worldcup2026.beta"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1087567707485-75aoqenkbblbpou8vt5tedf6dcj68oda.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.worldcup2026.beta",
+            "certificate_hash": "459f6a9cffa3404d35d7cb9e1fadd703bafe71d1"
+          }
+        },
+        {
+          "client_id": "1087567707485-eqv23329bimrh61slb2potrle75iqr8b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.worldcup2026.beta",
+            "certificate_hash": "01a99e78033934a1cb03842b463876451318eeaf"
+          }
+        },
+        {
+          "client_id": "1087567707485-cph5stfpb9fpolevdno6vvq8237kltfi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7uZ_Jmt3qt2sbPcVvH9SUuRV42s2Ho9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1087567707485-cph5stfpb9fpolevdno6vvq8237kltfi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
