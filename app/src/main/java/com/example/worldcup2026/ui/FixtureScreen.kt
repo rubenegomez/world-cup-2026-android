@@ -341,8 +341,8 @@ fun DayFilteredFixture(
     val matchdays = remember(matches, isCupOrFriendly, isCopaArgentinaOnly, isLigaProfesionalOnly) {
         if (isCopaArgentinaOnly) listOf(1, 2, 3, 4, 5, 6)
         else if (isLigaProfesionalOnly) {
-            // Fechas 1 a 16 (fase regular) y luego 17 (Octavos), 18 (Cuartos), 19 (Semis), 20 (Final)
-            matches.mapNotNull { it.matchday }.filter { it in 1..20 }.distinct().sorted()
+            // LPF 2027: 1..15 Apertura, 16..30 Clausura, 101..104 Playoffs Ap., 201..204 Playoffs Cl.
+            matches.mapNotNull { it.matchday }.filter { it in 1..30 || it in 101..104 || it in 201..204 }.distinct().sorted()
         }
         else if (isCupOrFriendly) emptyList()
         else matches.mapNotNull { it.matchday }.filter { it > 0 && it < 100 }.distinct().sorted()
@@ -527,10 +527,16 @@ fun DayFilteredFixture(
                                 isLibertadoresOnly -> getLibertadoresStageName(mDay)
                                 isSudamericanaOnly -> getSudamericanaStageName(mDay)
                                 isLigaProfesionalOnly || matches.any { it.tournament_id == 5 && it.matchday == mDay } -> when (mDay) {
-                                    17 -> "Octavos"
-                                    18 -> "Cuartos"
-                                    19 -> "Semifinal"
-                                    20 -> "Final"
+                                    in 1..15 -> "Ap. F$mDay"
+                                    in 16..30 -> "Cl. F${mDay - 15}"
+                                    101 -> "Ap. Octavos"
+                                    102 -> "Ap. Cuartos"
+                                    103 -> "Ap. Semi"
+                                    104 -> "Ap. Final"
+                                    201 -> "Cl. Octavos"
+                                    202 -> "Cl. Cuartos"
+                                    203 -> "Cl. Semi"
+                                    204 -> "Cl. Final"
                                     105 -> "Supercopa"
                                     else -> "Fecha $mDay"
                                 }
@@ -733,7 +739,7 @@ fun MatchCard(
     )
 
     // Cálculo de ganador/clasificado para torneos con eliminación directa (mata-mata)
-    val isKnockout = match.tournament_id in listOf(1, 3, 4, 6, 12, 16, 24) || (match.tournament_id == 5 && (match.matchday ?: 0) >= 17)
+    val isKnockout = match.tournament_id in listOf(1, 3, 4, 6, 12, 16, 24, 26, 27, 33, 34) || (match.tournament_id == 5 && (match.matchday ?: 0) >= 101)
     val isFinished = statusUpper == "FINISHED"
     val homePen = match.homePenalties
     val awayPen = match.awayPenalties
@@ -861,39 +867,23 @@ fun MatchCard(
                         }
                     }
                 }
-                5 -> { // Liga Profesional
+                5 -> { // Liga Profesional 2027
                     val isSupercopa = match.matchday == 105 || match.city?.contains("Supercopa", ignoreCase = true) == true || match.stadium?.contains("Supercopa", ignoreCase = true) == true
-                    if (isSupercopa) {
-                        "Final"
-                    } else if (match.matchday == 17) {
-                        "Octavos"
-                    } else if (match.matchday == 18) {
-                        "Cuartos"
-                    } else if (match.matchday == 19) {
-                        "Semifinal"
-                    } else if (match.matchday == 20) {
-                        "Final"
-                    } else if (match.matchday != null && match.matchday > 0) {
-                        "Fecha ${match.matchday}"
-                    } else if (!match.date.isNullOrBlank() && match.date.length >= 10) {
-                        val dtStr = match.date.substring(0, 10)
-                        when {
-                            dtStr <= "2026-08-17" -> "Fecha 5"
-                            dtStr in "2026-08-18".."2026-08-25" -> "Fecha 6"
-                            dtStr in "2026-08-26".."2026-09-01" -> "Fecha 7"
-                            dtStr in "2026-09-02".."2026-09-08" -> "Fecha 8"
-                            dtStr in "2026-09-09".."2026-09-15" -> "Fecha 9"
-                            dtStr in "2026-09-16".."2026-09-22" -> "Fecha 10"
-                            dtStr in "2026-09-23".."2026-09-29" -> "Fecha 11"
-                            dtStr in "2026-09-30".."2026-10-06" -> "Fecha 12"
-                            dtStr in "2026-10-07".."2026-10-13" -> "Fecha 13"
-                            dtStr in "2026-10-14".."2026-10-20" -> "Fecha 13"
-                            dtStr in "2026-10-21".."2026-10-27" -> "Fecha 14"
-                            dtStr in "2026-10-28".."2026-11-04" -> "Fecha 15"
-                            dtStr in "2026-11-05".."2026-11-15" -> "Fecha 16"
-                            else -> "Fecha 15"
-                        }
-                    } else "Fecha 11"
+                    when {
+                        isSupercopa -> "Final"
+                        match.matchday in 1..15 -> "Apertura · Fecha ${match.matchday}"
+                        match.matchday in 16..30 -> "Clausura · Fecha ${(match.matchday ?: 16) - 15}"
+                        match.matchday == 101 -> "Playoffs Ap. · Octavos"
+                        match.matchday == 102 -> "Playoffs Ap. · Cuartos"
+                        match.matchday == 103 -> "Playoffs Ap. · Semifinal"
+                        match.matchday == 104 -> "Playoffs Ap. · Final"
+                        match.matchday == 201 -> "Playoffs Cl. · Octavos"
+                        match.matchday == 202 -> "Playoffs Cl. · Cuartos"
+                        match.matchday == 203 -> "Playoffs Cl. · Semifinal"
+                        match.matchday == 204 -> "Playoffs Cl. · Final"
+                        match.matchday != null && match.matchday > 0 -> "Fecha ${match.matchday}"
+                        else -> ""
+                    }
                 }
                 7 -> { // Primera Nacional
                     if (match.matchday != null && match.matchday > 0) {
@@ -2409,9 +2399,8 @@ fun computeSmartPredictionAnalysis(match: Match, allMatches: List<Match>): Smart
                     if (!rawGroup.isNullOrBlank() && rawGroup != "Eliminación" && rawGroup != "TBD" && rawGroup != "Fase de Grupos") {
                         return rawGroup
                     }
-                    if (tid == 5) { // Liga Profesional
-                        if (LIGA_ZONA_A_TEAMS.any { it.equals(teamName.trim(), ignoreCase = true) }) return "Zona A"
-                        if (LIGA_ZONA_B_TEAMS.any { it.equals(teamName.trim(), ignoreCase = true) }) return "Zona B"
+                    if (tid == 5) { // Liga Profesional 2027 (Tabla Única)
+                        return "Liga Profesional"
                     }
                     if (tid == 6) { // Primera Nacional
                         if (PN_ZONA_A_TEAMS.any { it.equals(teamName.trim(), ignoreCase = true) }) return "Zona A"

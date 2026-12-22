@@ -318,7 +318,7 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
 
     fun getMaxMatchdayForTournament(tournamentId: Int): Int {
         return when (tournamentId) {
-            5 -> 16  // Liga Profesional (16 fechas regulares)
+            5 -> 30  // Liga Profesional 2027 (Apertura 1..15 + Clausura 16..30)
             7 -> 38  // Primera Nacional (38 fechas)
             8 -> 42  // Primera B Metropolitana (42 fechas)
             9 -> 38  // Primera C (38 fechas)
@@ -355,7 +355,7 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
 
         // Defaults actualizados con las fechas activas reales por torneo:
         return when (tournamentId) {
-            5 -> 10  // Liga Profesional (Fecha 10)
+            5 -> 1   // Liga Profesional 2027 (Apertura Fecha 1)
             7 -> 28  // Primera Nacional (Fecha 28)
             8 -> 32  // Primera B Metropolitana (Fecha 32)
             9 -> 25  // Primera C (Fecha 25)

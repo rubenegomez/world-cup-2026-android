@@ -156,152 +156,106 @@ val TFA_REVALIDA_B_TEAMS = listOf(
     "Ramón Santamarina"
 )
 
-val LIGA_ZONAS_MAP = mapOf(
-    // ZONA A (15 equipos)
-    "Gimnasia y Esgrima (Mendoza)" to "Zona A",
-    "Gimnasia (Mendoza)" to "Zona A",
-    "Newell's Old Boys" to "Zona A",
-    "Vélez Sarsfield" to "Zona A",
-    "Lanús" to "Zona A",
-    "Unión (Santa Fe)" to "Zona A",
-    "Platense" to "Zona A",
-    "Defensa y Justicia" to "Zona A",
-    "Boca Juniors" to "Zona A",
-    "Deportivo Riestra" to "Zona A",
-    "Estudiantes de La Plata" to "Zona A",
-    "Independiente" to "Zona A",
-    "Central Córdoba (Santiago del Estero)" to "Zona A",
-    "Instituto (Córdoba)" to "Zona A",
-    "Talleres (Córdoba)" to "Zona A",
-    "San Lorenzo" to "Zona A",
-
-    // ZONA B (15 equipos)
-    "Argentinos Juniors" to "Zona B",
-    "Belgrano (Córdoba)" to "Zona B",
-    "Racing Club" to "Zona B",
-    "Huracán" to "Zona B",
-    "Estudiantes de Río Cuarto" to "Zona B",
-    "Estudiantes (Río Cuarto)" to "Zona B",
-    "Barracas Central" to "Zona B",
-    "Aldosivi" to "Zona B",
-    "Atlético Tucumán" to "Zona B",
-    "Independiente Rivadavia" to "Zona B",
-    "Sarmiento (Junín)" to "Zona B",
-    "Rosario Central" to "Zona B",
-    "Gimnasia La Plata" to "Zona B",
-    "River Plate" to "Zona B",
-    "Tigre" to "Zona B",
-    "Banfield" to "Zona B"
-)
-
-fun getCanonicalLigaTeam(name: String): Pair<String, String>? {
-    val norm = normalizeTeamName(name).lowercase().trim()
-    return when {
-        // ZONA B
-        norm.contains("independiente rivadavia") || (norm.contains("independiente") && norm.contains("rivadavia")) || norm.contains("rivadavia") ->
-            "Independiente Rivadavia" to "Zona B"
-        norm.contains("argentinos") ->
-            "Argentinos Juniors" to "Zona B"
-        norm.contains("belgrano") ->
-            "Belgrano (Córdoba)" to "Zona B"
-        norm.contains("racing") && (norm.contains("club") || !norm.contains("cordoba")) ->
-            "Racing Club" to "Zona B"
-        norm.contains("huracan") ->
-            "Huracán" to "Zona B"
-        norm.contains("rio cuarto") || norm.contains("río cuarto") || norm.contains("cuarto") ->
-            "Estudiantes de Río Cuarto" to "Zona B"
-        norm.contains("barracas") ->
-            "Barracas Central" to "Zona B"
-        norm.contains("aldosivi") ->
-            "Aldosivi" to "Zona B"
-        norm.contains("atletico tucuman") || (norm.contains("tucuman") && norm.contains("atletico")) ->
-            "Atlético Tucumán" to "Zona B"
-        norm.contains("sarmiento") ->
-            "Sarmiento (Junín)" to "Zona B"
-        norm.contains("rosario central") || norm == "rosario" ->
-            "Rosario Central" to "Zona B"
-        norm.contains("gimnasia") && (norm.contains("plata") || norm.contains("lp") || norm.contains("gelp") || !norm.contains("mendoza")) ->
-            "Gimnasia La Plata" to "Zona B"
-        norm.contains("river") ->
-            "River Plate" to "Zona B"
-        norm.contains("tigre") ->
-            "Tigre" to "Zona B"
-        norm.contains("banfield") ->
-            "Banfield" to "Zona B"
-
-        // ZONA A
-        norm.contains("mendoza") && (norm.contains("gimnasia") || norm.contains("esgrima")) ->
-            "Gimnasia y Esgrima (Mendoza)" to "Zona A"
-        norm.contains("newell") ->
-            "Newell's Old Boys" to "Zona A"
-        norm.contains("velez") ->
-            "Vélez Sarsfield" to "Zona A"
-        norm.contains("lanus") ->
-            "Lanús" to "Zona A"
-        (norm.contains("union") && norm.contains("santa fe")) || norm == "union" ->
-            "Unión (Santa Fe)" to "Zona A"
-        norm.contains("platense") ->
-            "Platense" to "Zona A"
-        norm.contains("defensa") ->
-            "Defensa y Justicia" to "Zona A"
-        norm.contains("boca") ->
-            "Boca Juniors" to "Zona A"
-        norm.contains("riestra") ->
-            "Deportivo Riestra" to "Zona A"
-        norm.contains("estudiantes") && !norm.contains("cuarto") && !norm.contains("caseros") && !norm.contains("buenos aires") ->
-            "Estudiantes de La Plata" to "Zona A"
-        norm.contains("independiente") ->
-            "Independiente" to "Zona A"
-        norm.contains("central cordoba") || norm.contains("santiago del estero") ->
-            "Central Córdoba (Santiago del Estero)" to "Zona A"
-        norm.contains("instituto") ->
-            "Instituto (Córdoba)" to "Zona A"
-        norm.contains("talleres") ->
-            "Talleres (Córdoba)" to "Zona A"
-        norm.contains("san lorenzo") ->
-            "San Lorenzo" to "Zona A"
-
-        else -> null
-    }
-}
-
-fun getLigaZona(name: String): String? = getCanonicalLigaTeam(name)?.second ?: LIGA_ZONAS_MAP[name]
-
-val LIGA_ZONA_A_TEAMS = listOf(
-    "Boca Juniors",
-    "Central Córdoba (Santiago del Estero)",
-    "Defensa y Justicia",
-    "Deportivo Riestra",
-    "Estudiantes de La Plata",
-    "Gimnasia y Esgrima (Mendoza)",
-    "Independiente",
-    "Instituto (Córdoba)",
-    "Lanús",
-    "Newell's Old Boys",
-    "Platense",
-    "San Lorenzo",
-    "Talleres (Córdoba)",
-    "Unión (Santa Fe)",
-    "Vélez Sarsfield"
-)
-
-val LIGA_ZONA_B_TEAMS = listOf(
-    "Aldosivi",
+val LIGA_2027_TEAMS = listOf(
     "Argentinos Juniors",
     "Atlético Tucumán",
     "Banfield",
     "Barracas Central",
     "Belgrano (Córdoba)",
-    "Estudiantes de Río Cuarto",
+    "Boca Juniors",
+    "Central Córdoba (Santiago del Estero)",
+    "Defensa y Justicia",
+    "Deportivo Madryn",
+    "Deportivo Riestra",
+    "Estudiantes de La Plata",
     "Gimnasia La Plata",
+    "Gimnasia y Esgrima (Mendoza)",
+    "Godoy Cruz Antonio Tomba",
     "Huracán",
+    "Independiente",
     "Independiente Rivadavia",
+    "Instituto (Córdoba)",
+    "Lanús",
+    "Newell's Old Boys",
+    "Platense",
     "Racing Club",
     "River Plate",
     "Rosario Central",
+    "San Lorenzo",
     "Sarmiento (Junín)",
-    "Tigre"
+    "Talleres (Córdoba)",
+    "Tigre",
+    "Unión (Santa Fe)",
+    "Vélez Sarsfield"
 )
+
+fun getCanonicalLigaTeam(name: String): Pair<String, String>? {
+    val norm = normalizeTeamName(name).lowercase().trim()
+    val canonical = when {
+        norm.contains("independiente rivadavia") || (norm.contains("independiente") && norm.contains("rivadavia")) || norm.contains("rivadavia") ->
+            "Independiente Rivadavia"
+        norm.contains("godoy cruz") ->
+            "Godoy Cruz Antonio Tomba"
+        norm.contains("deportivo madryn") || norm == "madryn" ->
+            "Deportivo Madryn"
+        norm.contains("argentinos") ->
+            "Argentinos Juniors"
+        norm.contains("belgrano") ->
+            "Belgrano (Córdoba)"
+        norm.contains("racing") && (norm.contains("club") || !norm.contains("cordoba")) ->
+            "Racing Club"
+        norm.contains("huracan") ->
+            "Huracán"
+        norm.contains("barracas") ->
+            "Barracas Central"
+        norm.contains("atletico tucuman") || (norm.contains("tucuman") && norm.contains("atletico")) ->
+            "Atlético Tucumán"
+        norm.contains("sarmiento") ->
+            "Sarmiento (Junín)"
+        norm.contains("rosario central") || norm == "rosario" ->
+            "Rosario Central"
+        norm.contains("gimnasia") && (norm.contains("plata") || norm.contains("lp") || norm.contains("gelp")) ->
+            "Gimnasia La Plata"
+        norm.contains("gimnasia") && (norm.contains("mendoza") || norm == "gimnasia y esgrima") ->
+            "Gimnasia y Esgrima (Mendoza)"
+        norm.contains("river") ->
+            "River Plate"
+        norm.contains("tigre") ->
+            "Tigre"
+        norm.contains("banfield") ->
+            "Banfield"
+        norm.contains("newell") ->
+            "Newell's Old Boys"
+        norm.contains("velez") ->
+            "Vélez Sarsfield"
+        norm.contains("lanus") ->
+            "Lanús"
+        (norm.contains("union") && norm.contains("santa fe")) || norm == "union" ->
+            "Unión (Santa Fe)"
+        norm.contains("platense") ->
+            "Platense"
+        norm.contains("defensa") ->
+            "Defensa y Justicia"
+        norm.contains("boca") ->
+            "Boca Juniors"
+        norm.contains("riestra") ->
+            "Deportivo Riestra"
+        norm.contains("estudiantes") && !norm.contains("cuarto") && !norm.contains("caseros") && !norm.contains("buenos aires") ->
+            "Estudiantes de La Plata"
+        norm.contains("independiente") ->
+            "Independiente"
+        norm.contains("central cordoba") || norm.contains("santiago del estero") ->
+            "Central Córdoba (Santiago del Estero)"
+        norm.contains("instituto") ->
+            "Instituto (Córdoba)"
+        norm.contains("talleres") && !norm.contains("remedios") && !norm.contains("escalada") ->
+            "Talleres (Córdoba)"
+        norm.contains("san lorenzo") ->
+            "San Lorenzo"
+        else -> null
+    }
+    return canonical?.let { it to "Liga Profesional" }
+}
 
 @Composable
 fun StandingsScreen(
@@ -341,7 +295,7 @@ fun StandingsScreen(
         TournamentFormat.ELIMINATORIAS_CONMEBOL -> listOf("TABLA ÚNICA", "GOLEADORES", "FIXTURE")
         TournamentFormat.LIBERTADORES           -> listOf("GRUPOS", "FASE FINAL", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
         TournamentFormat.SUDAMERICANA           -> listOf("GRUPOS", "FASE FINAL", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
-        TournamentFormat.LIGA_PROFESIONAL       -> listOf("ZONAS", "TABLA ANUAL", "PROMEDIOS", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
+        TournamentFormat.LIGA_PROFESIONAL       -> listOf("POSICIONES", "TABLA ANUAL", "PROMEDIOS", "GOLEADORES", "FIXTURE", "COPAS Y FINALES")
         TournamentFormat.PRIMERA_NACIONAL       -> listOf("ZONA A", "ZONA B", "TABLA GENERAL", "GOLEADORES", "FIXTURE")
         TournamentFormat.TORNEO_FEDERAL_A       -> listOf("CAMPEONATO A", "CAMPEONATO B", "REVÁLIDA A", "REVÁLIDA B", "GOLEADORES", "FIXTURE")
         TournamentFormat.PRIMERA_B              -> listOf("TABLA GENERAL", "REDUCIDO", "GOLEADORES", "FIXTURE")
@@ -378,21 +332,21 @@ fun StandingsScreen(
                 val teamsMap = rawTeams.mapNotNull { team ->
                     val canonical = getCanonicalLigaTeam(team.name)
                     if (canonical != null) {
-                        canonical.first to team.copy(name = canonical.first, group = canonical.second, players = team.players ?: emptyList())
+                        canonical.first to team.copy(name = canonical.first, group = "Liga Profesional", players = team.players ?: emptyList())
                     } else null
                 }.toMap()
 
-                val zonaATeams = LIGA_ZONA_A_TEAMS.map { name ->
-                    teamsMap[name] ?: Team(id = 8300 + Math.abs(name.hashCode() % 1000), name = name, flagUrl = "", group = "Zona A", players = emptyList())
-                }
-                val zonaBTeams = LIGA_ZONA_B_TEAMS.map { name ->
-                    teamsMap[name] ?: Team(id = 8300 + Math.abs(name.hashCode() % 1000), name = name, flagUrl = "", group = "Zona B", players = emptyList())
+                val liga2027Teams = LIGA_2027_TEAMS.map { name ->
+                    teamsMap[name] ?: Team(
+                        id = 8300 + Math.abs(name.hashCode() % 1000),
+                        name = name,
+                        flagUrl = com.example.worldcup2026.data.model.MasterTeamCatalog.findTeamLogo(name) ?: "",
+                        group = "Liga Profesional",
+                        players = emptyList()
+                    )
                 }
 
-                mapOf(
-                    "Zona A" to zonaATeams,
-                    "Zona B" to zonaBTeams
-                ).toSortedMap()
+                mapOf("Liga Profesional" to liga2027Teams)
             }
             TournamentFormat.PRIMERA_NACIONAL -> {
                 val teamsMap = rawTeams.associateBy { it.name.trim().lowercase() }
@@ -637,8 +591,7 @@ fun StandingsScreen(
         val filteredMatches = remember(matches, tournamentFormat, tournamentId) {
             if (tournamentFormat == TournamentFormat.LIGA_PROFESIONAL) {
                 matches.filter { match ->
-                    (match.tournament_id == null || match.tournament_id in listOf(5, 25, 26, 27, 28, 29)) &&
-                    (isClausuraMatch(match.date) || (match.tournament_id ?: 5) != 5)
+                    match.tournament_id == null || match.tournament_id in listOf(5, 25, 26, 27, 28, 29, 34)
                 }
             } else {
                 matches.filter { match -> match.tournament_id == null || match.tournament_id == tournamentId }
@@ -659,9 +612,9 @@ fun StandingsScreen(
                         onMatchClick = onNavigateToMatch
                     )
                 }
-                "GRUPOS", "ZONAS", "ZONA A", "ZONA B", "TABLA GENERAL", "TABLA ÚNICA", "CAMPEONATO A", "CAMPEONATO B", "REVÁLIDA A", "REVÁLIDA B" -> {
-                    if (tournamentFormat == TournamentFormat.LIGA_PROFESIONAL && currentTabTitle == "ZONAS") {
-                        LigaZonasFullView(
+                "GRUPOS", "POSICIONES", "ZONAS", "ZONA A", "ZONA B", "TABLA GENERAL", "TABLA ÚNICA", "CAMPEONATO A", "CAMPEONATO B", "REVÁLIDA A", "REVÁLIDA B" -> {
+                    if (tournamentFormat == TournamentFormat.LIGA_PROFESIONAL && (currentTabTitle == "POSICIONES" || currentTabTitle == "ZONAS")) {
+                        LigaTablaUnicaFullView(
                             teamsByGroup = teamsByGroup,
                             allMatches = currentTournamentMatches
                         )
@@ -791,7 +744,7 @@ fun StandingsScreen(
                             item { 
                                 GoleadoresTable(
                                     goleadoresList = goleadores ?: emptyList(),
-                                    title = if (tournamentFormat == TournamentFormat.LIGA_PROFESIONAL) "Goleadores · Clausura" else "Goleadores"
+                                    title = if (tournamentFormat == TournamentFormat.LIGA_PROFESIONAL) "Goleadores · Liga Profesional" else "Goleadores"
                                 ) 
                             }
                         }
@@ -1715,85 +1668,6 @@ fun getTeamRecentForm(teamName: String, matches: List<Match>): List<Char> {
 }
 
 
-data class AperturaFixedRow(
-    val pos: Int,
-    val name: String,
-    val pts: Int
-)
-
-val APERTURA_ZONA_A_DATA = listOf(
-    AperturaFixedRow(1, "Estudiantes de La Plata", 31),
-    AperturaFixedRow(2, "Boca Juniors", 30),
-    AperturaFixedRow(3, "Vélez Sarsfield", 28),
-    AperturaFixedRow(4, "Talleres de Córdoba", 26),
-    AperturaFixedRow(5, "Independiente", 24),
-    AperturaFixedRow(6, "Lanús", 24),
-    AperturaFixedRow(7, "San Lorenzo", 22),
-    AperturaFixedRow(8, "Unión de Santa Fe", 21),
-    AperturaFixedRow(9, "Instituto", 21),
-    AperturaFixedRow(10, "Defensa y Justicia", 19),
-    AperturaFixedRow(11, "Gimnasia de Mendoza", 19),
-    AperturaFixedRow(12, "Platense", 16),
-    AperturaFixedRow(13, "Central Córdoba SdE", 16),
-    AperturaFixedRow(14, "Newell's Old Boys", 15),
-    AperturaFixedRow(15, "Deportivo Riestra", 11)
-)
-
-val APERTURA_ZONA_B_DATA = listOf(
-    AperturaFixedRow(1, "Independiente Rivadavia", 34),
-    AperturaFixedRow(2, "River Plate", 29),
-    AperturaFixedRow(3, "Argentinos Juniors", 29),
-    AperturaFixedRow(4, "Rosario Central", 28),
-    AperturaFixedRow(5, "Belgrano", 26),
-    AperturaFixedRow(6, "Gimnasia La Plata", 26),
-    AperturaFixedRow(7, "Huracán", 22),
-    AperturaFixedRow(8, "Racing Club", 21),
-    AperturaFixedRow(9, "Barracas Central", 21),
-    AperturaFixedRow(10, "Tigre", 20),
-    AperturaFixedRow(11, "Sarmiento Junín", 19),
-    AperturaFixedRow(12, "Banfield", 18),
-    AperturaFixedRow(13, "Atlético Tucumán", 14),
-    AperturaFixedRow(14, "Aldosivi", 8),
-    AperturaFixedRow(15, "Estudiantes RC", 5)
-)
-
-fun getAperturaPoints(teamName: String): Int {
-    val norm = teamName.lowercase().trim()
-    return when {
-        norm.contains("estudiantes") && norm.contains("plata") -> 31
-        norm.contains("estudiantes") && (norm.contains("cuarto") || norm.contains("rc") || norm.contains("río")) -> 5
-        norm.contains("boca") -> 30
-        norm.contains("velez") || norm.contains("vélez") -> 28
-        norm.contains("talleres") -> 26
-        norm.contains("independiente rivadavia") -> 34
-        norm.contains("independiente") -> 24
-        norm.contains("lanus") || norm.contains("lanús") -> 24
-        norm.contains("san lorenzo") -> 22
-        norm.contains("union") || norm.contains("unión") -> 21
-        norm.contains("instituto") -> 21
-        norm.contains("defensa") -> 19
-        norm.contains("mendoza") -> 19
-        norm.contains("platense") -> 16
-        norm.contains("central c") || norm.contains("sde") || norm.contains("santiago") -> 16
-        norm.contains("newell") -> 15
-        norm.contains("riestra") -> 11
-        norm.contains("river") -> 29
-        norm.contains("argentinos") -> 29
-        norm.contains("rosario") -> 28
-        norm.contains("belgrano") -> 26
-        norm.contains("gimnasia") && norm.contains("plata") -> 26
-        norm.contains("hurac") -> 22
-        norm.contains("racing") -> 21
-        norm.contains("barracas") -> 21
-        norm.contains("tigre") -> 20
-        norm.contains("sarmiento") -> 19
-        norm.contains("banfield") -> 18
-        norm.contains("tucum") -> 14
-        norm.contains("aldosivi") -> 8
-        else -> 0
-    }
-}
-
 @Composable
 fun AnnualStandingsTable(
     standings: List<AnnualStandingDto>, 
@@ -1808,26 +1682,7 @@ fun AnnualStandingsTable(
         return
     }
 
-    val adjustedStandings = remember(standings) {
-        val maxPts = standings.maxOfOrNull { it.pts } ?: 0
-        if (maxPts < 45) {
-            standings.map { dto ->
-                val apPts = getAperturaPoints(dto.team_name)
-                dto.copy(
-                    pts = dto.pts + apPts,
-                    pj = dto.pj + 14
-                )
-            }.sortedWith(
-                compareByDescending<AnnualStandingDto> { it.pts }
-                    .thenByDescending { it.dg }
-                    .thenByDescending { it.gf }
-            ).mapIndexed { idx, item ->
-                item.copy(pos = idx + 1)
-            }
-        } else {
-            standings
-        }
-    }
+    val adjustedStandings = standings
 
     Column(
         modifier = Modifier
@@ -1841,13 +1696,13 @@ fun AnnualStandingsTable(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Tabla Anual",
+                text = "Tabla Anual 2027",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
             Text(
-                text = "Apertura + Clausura",
+                text = "Apertura + Clausura (30 fechas)",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -1855,14 +1710,15 @@ fun AnnualStandingsTable(
 
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-        adjustedStandings.firstOrNull()?.let { leader ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700).copy(alpha = 0.12f)),
-                border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFFFFD700).copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+        val leader = adjustedStandings.firstOrNull()
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFD700).copy(alpha = 0.12f)),
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFFFFD700).copy(alpha = 0.5f)),
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                if (leader != null && leader.pts > 0) {
                     Text(
                         text = "🏆 CAMPEONATO DE LIGA (TABLA ANUAL): ${leader.team_name}",
                         style = MaterialTheme.typography.labelMedium,
@@ -1871,6 +1727,19 @@ fun AnnualStandingsTable(
                     )
                     Text(
                         text = "Sin final · Lo gana el 1.° de Apertura + Clausura (${leader.pts} pts) · Clasifica a Supercopa Internacional",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
+                } else {
+                    Text(
+                        text = "🏆 CAMPEONATO DE LIGA 2027 (TABLA ANUAL)",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFFD700)
+                    )
+                    Text(
+                        text = "Temporada 2027 · El 1.° tras las 30 fechas se consagra Campeón de Liga y clasifica a Supercopa Internacional.",
                         style = MaterialTheme.typography.labelSmall,
                         fontSize = 10.sp,
                         color = Color.White.copy(alpha = 0.85f)
@@ -2522,104 +2391,94 @@ fun BestThirdsTable(thirds: List<TeamStats>) {
     }
 }
 
-private fun filterRegularClausuraMatches(matches: List<Match>): List<Match> =
+private fun filterLpfAperturaMatches(matches: List<Match>): List<Match> =
     matches.filter {
         (it.tournament_id == null || it.tournament_id == 5) &&
-            isClausuraMatch(it.date) &&
-            (it.matchday == null || it.matchday in 1..16) &&
-            ((it.date ?: "").take(10).let { d -> d.isEmpty() || d < "2026-11-19" })
+            (it.matchday in 1..15)
+    }
+
+private fun filterLpfClausuraMatches(matches: List<Match>): List<Match> =
+    matches.filter {
+        (it.tournament_id == null || it.tournament_id == 5) &&
+            (it.matchday in 16..30)
     }
 
 @Composable
-fun LigaZonasFullView(
+fun LigaTablaUnicaFullView(
     teamsByGroup: Map<String, List<Team>>,
     allMatches: List<Match>
 ) {
-    val matchesClausura = remember(allMatches) {
-        filterRegularClausuraMatches(allMatches)
-    }
     val matchesApertura = remember(allMatches) {
-        allMatches.filter {
-            (it.tournament_id == null || it.tournament_id == 5) &&
-                !isClausuraMatch(it.date) &&
-                (it.matchday == null || it.matchday in 1..16)
-        }
+        filterLpfAperturaMatches(allMatches)
     }
-
-    val zonaATeams = teamsByGroup["Zona A"] ?: emptyList()
-    val zonaBTeams = teamsByGroup["Zona B"] ?: emptyList()
+    val matchesClausura = remember(allMatches) {
+        filterLpfClausuraMatches(allMatches)
+    }
+    val allLigaTeams = remember(teamsByGroup) {
+        teamsByGroup["Liga Profesional"] ?: teamsByGroup.values.flatten().distinctBy { it.name.trim().lowercase() }
+    }
+    val isClausuraActive = remember(matchesClausura) {
+        val today = java.time.LocalDate.now()
+        today.monthValue >= 7 || matchesClausura.any { it.status.equals("Finished", ignoreCase = true) || it.status.equals("LIVE", ignoreCase = true) }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // En la parte superior: Torneo en curso (Clausura)
-        item {
-            LigaZonaCard(
-                title = "Clausura · Grupo A",
-                isEnCurso = true,
-                teams = zonaATeams,
-                matches = matchesClausura
-            )
-        }
-        item {
-            LigaZonaCard(
-                title = "Clausura · Grupo B",
-                isEnCurso = true,
-                teams = zonaBTeams,
-                matches = matchesClausura
-            )
-        }
-
-        // En la parte inferior: Torneo Apertura (Puntajes Oficiales)
-        item {
-            LigaZonaCard(
-                title = "Apertura · Zona A",
-                isEnCurso = false,
-                teams = zonaATeams,
-                fixedRows = APERTURA_ZONA_A_DATA
-            )
-        }
-        item {
-            LigaZonaCard(
-                title = "Apertura · Zona B",
-                isEnCurso = false,
-                teams = zonaBTeams,
-                fixedRows = APERTURA_ZONA_B_DATA
-            )
+        if (isClausuraActive) {
+            item {
+                LigaTablaUnicaCard(
+                    title = "Torneo Clausura 2027",
+                    subtitle = "Fechas 16 a 30 · 30 equipos",
+                    isEnCurso = true,
+                    teams = allLigaTeams,
+                    matches = matchesClausura
+                )
+            }
+            item {
+                LigaTablaUnicaCard(
+                    title = "Torneo Apertura 2027",
+                    subtitle = "Fechas 1 a 15 · 30 equipos",
+                    isEnCurso = false,
+                    teams = allLigaTeams,
+                    matches = matchesApertura
+                )
+            }
+        } else {
+            item {
+                LigaTablaUnicaCard(
+                    title = "Torneo Apertura 2027",
+                    subtitle = "Fechas 1 a 15 · Tabla Única (30 equipos)",
+                    isEnCurso = true,
+                    teams = allLigaTeams,
+                    matches = matchesApertura
+                )
+            }
+            item {
+                LigaTablaUnicaCard(
+                    title = "Torneo Clausura 2027",
+                    subtitle = "Fechas 16 a 30 · Tabla arranca desde 0",
+                    isEnCurso = false,
+                    teams = allLigaTeams,
+                    matches = matchesClausura
+                )
+            }
         }
     }
 }
 
 @Composable
-fun LigaZonaCard(
+fun LigaTablaUnicaCard(
     title: String,
+    subtitle: String,
     isEnCurso: Boolean,
     teams: List<Team>,
-    matches: List<Match> = emptyList(),
-    fixedRows: List<AperturaFixedRow>? = null
+    matches: List<Match> = emptyList()
 ) {
-    val standings = remember(teams, matches, fixedRows) {
-        if (fixedRows != null) {
-            fixedRows.map { row ->
-                val teamMatch = teams.find { it.name.contains(row.name, ignoreCase = true) || row.name.contains(it.name, ignoreCase = true) }
-                    ?: Team(id = 9000 + row.pos, name = row.name, flagUrl = "", group = "")
-                com.example.worldcup2026.data.util.TeamStats(
-                    team = teamMatch,
-                    pj = 14,
-                    g = 0,
-                    e = 0,
-                    p = 0,
-                    gf = 0,
-                    ga = 0,
-                    gd = 0,
-                    pts = row.pts
-                )
-            }
-        } else {
-            StandingsCalculator.calculateStandings(teams, matches, isWorldCup = false)
-        }
+    val standings = remember(teams, matches) {
+        StandingsCalculator.calculateStandings(teams, matches, isWorldCup = false)
     }
 
     Column(
@@ -2628,56 +2487,65 @@ fun LigaZonaCard(
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
             .padding(10.dp)
     ) {
-        // Encabezado de la zona / grupo
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            if (isEnCurso) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .background(Color(0xFF76FF03), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "EN CURSO",
-                        color = Color.Black,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
+                    if (isEnCurso) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0xFF76FF03), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "EN CURSO",
+                                color = Color.Black,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
                 }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.outline
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Encabezado de columnas
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 6.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("#", modifier = Modifier.width(32.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            Text("#", modifier = Modifier.width(30.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
             Text("EQUIPO", modifier = Modifier.weight(1f).padding(start = 4.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
-            Text("PTS", modifier = Modifier.width(44.dp), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline, fontWeight = FontWeight.Bold)
+            Text("PJ", modifier = Modifier.width(30.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            Text("DG", modifier = Modifier.width(36.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+            Text("PTS", modifier = Modifier.width(38.dp), textAlign = TextAlign.End, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline, fontWeight = FontWeight.Bold)
         }
 
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
-        // Filas de equipos
         standings.forEachIndexed { index, stats ->
             val pos = index + 1
-            val isQualified = pos in 1..8 // Octavos de final
+            val isQualified = pos in 1..16
 
             Row(
                 modifier = Modifier
@@ -2685,7 +2553,6 @@ fun LigaZonaCard(
                     .padding(vertical = 7.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Barra celeste lateral en los puestos 1 al 8
                 Box(
                     modifier = Modifier
                         .width(3.dp)
@@ -2695,7 +2562,7 @@ fun LigaZonaCard(
 
                 Text(
                     text = "$pos",
-                    modifier = Modifier.width(29.dp),
+                    modifier = Modifier.width(27.dp),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
@@ -2731,8 +2598,28 @@ fun LigaZonaCard(
                 }
 
                 Text(
+                    text = "${stats.pj}",
+                    modifier = Modifier.width(30.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+
+                Text(
+                    text = if (stats.gd > 0) "+${stats.gd}" else "${stats.gd}",
+                    modifier = Modifier.width(36.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = when {
+                        stats.gd > 0 -> Color(0xFF81C784)
+                        stats.gd < 0 -> Color(0xFFE57373)
+                        else -> Color.White.copy(alpha = 0.7f)
+                    }
+                )
+
+                Text(
                     text = "${stats.pts}",
-                    modifier = Modifier.width(44.dp),
+                    modifier = Modifier.width(38.dp),
                     textAlign = TextAlign.End,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Black,
@@ -2747,7 +2634,6 @@ fun LigaZonaCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Pie de tabla con leyenda
         Column(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -2756,14 +2642,14 @@ fun LigaZonaCard(
                 Box(modifier = Modifier.size(9.dp).background(Color(0xFF00B0FF), CircleShape))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "1.°-8.°: Octavos de Final",
+                    text = "1.°-16.°: Clasifican a Octavos de Final (Playoffs)",
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.9f),
                     fontSize = 11.sp
                 )
             }
             Text(
-                text = "Clasificación y descenso sujetos a los desempates del torneo.",
+                text = "Octavos y Cuartos en cancha del mejor ubicado · Semis y Final en cancha neutral.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
                 fontSize = 10.sp
@@ -2924,52 +2810,26 @@ fun LigaPlayoffsView(
     ronda: String, // "OCTAVOS", "CUARTOS", "SEMIFINAL", "FINAL"
     teamsByGroup: Map<String, List<Team>>,
     matches: List<Match>,
+    isClausuraPlayoffs: Boolean = false,
     onMatchClick: (Match) -> Unit = {}
 ) {
-    val matchesClausura = remember(matches) {
-        filterRegularClausuraMatches(matches)
+    val poBase = if (isClausuraPlayoffs) 200 else 100
+    val matchesRegular = remember(matches, isClausuraPlayoffs) {
+        if (isClausuraPlayoffs) filterLpfClausuraMatches(matches) else filterLpfAperturaMatches(matches)
     }
-    val zonaATeams = teamsByGroup["Zona A"] ?: emptyList()
-    val zonaBTeams = teamsByGroup["Zona B"] ?: emptyList()
-
-    val standingsA = remember(zonaATeams, matchesClausura) {
-        StandingsCalculator.calculateStandings(zonaATeams, matchesClausura, isWorldCup = false)
+    val allLigaTeams = remember(teamsByGroup) {
+        teamsByGroup["Liga Profesional"] ?: teamsByGroup.values.flatten().distinctBy { it.name.trim().lowercase() }
     }
-    val standingsB = remember(zonaBTeams, matchesClausura) {
-        StandingsCalculator.calculateStandings(zonaBTeams, matchesClausura, isWorldCup = false)
+    val standingsUnica = remember(allLigaTeams, matchesRegular) {
+        StandingsCalculator.calculateStandings(allLigaTeams, matchesRegular, isWorldCup = false)
     }
 
-    // Clasificados 1 al 8 de cada zona
-    val a1 = standingsA.getOrNull(0)?.team
-    val a2 = standingsA.getOrNull(1)?.team
-    val a3 = standingsA.getOrNull(2)?.team
-    val a4 = standingsA.getOrNull(3)?.team
-    val a5 = standingsA.getOrNull(4)?.team
-    val a6 = standingsA.getOrNull(5)?.team
-    val a7 = standingsA.getOrNull(6)?.team
-    val a8 = standingsA.getOrNull(7)?.team
-
-    val b1 = standingsB.getOrNull(0)?.team
-    val b2 = standingsB.getOrNull(1)?.team
-    val b3 = standingsB.getOrNull(2)?.team
-    val b4 = standingsB.getOrNull(3)?.team
-    val b5 = standingsB.getOrNull(4)?.team
-    val b6 = standingsB.getOrNull(5)?.team
-    val b7 = standingsB.getOrNull(6)?.team
-    val b8 = standingsB.getOrNull(7)?.team
+    fun seedTeam(pos1Based: Int): Team? = standingsUnica.getOrNull(pos1Based - 1)?.team
 
     fun regularRankKey(team: Team?): Long {
         if (team == null) return Long.MAX_VALUE
-        val idxA = standingsA.indexOfFirst { isSamePlayoffTeam(it.team, team) }
-        if (idxA >= 0) {
-            val s = standingsA[idxA]
-            return idxA.toLong() * 10_000_000L - s.pts * 100_000L - (s.gd + 500) * 100L - s.gf
-        }
-        val idxB = standingsB.indexOfFirst { isSamePlayoffTeam(it.team, team) }
-        if (idxB >= 0) {
-            val s = standingsB[idxB]
-            return idxB.toLong() * 10_000_000L - s.pts * 100_000L - (s.gd + 500) * 100L - s.gf
-        }
+        val idx = standingsUnica.indexOfFirst { isSamePlayoffTeam(it.team, team) }
+        if (idx >= 0) return idx.toLong()
         return Long.MAX_VALUE
     }
 
@@ -2981,7 +2841,7 @@ fun LigaPlayoffsView(
             val validRound = if (expectedMatchday != null) {
                 md == expectedMatchday
             } else {
-                md in 17..20
+                md in (poBase + 1)..(poBase + 4)
             }
             val teamsMatch = (isSamePlayoffTeam(team1, match.homeTeam) && isSamePlayoffTeam(team2, match.awayTeam)) ||
                 (isSamePlayoffTeam(team2, match.homeTeam) && isSamePlayoffTeam(team1, match.awayTeam))
@@ -2990,20 +2850,20 @@ fun LigaPlayoffsView(
         return m to extractPlayoffWinner(m, team1, team2)
     }
 
-    // 8 Llaves Oficiales de Octavos reconciliadas con partidos reales (matchday = 17)
-    val octavosLlaves = remember(a1, a2, a3, a4, a5, a6, a7, a8, b1, b2, b3, b4, b5, b6, b7, b8, matches) {
+    // 8 Llaves Oficiales de Octavos (Top 16 Tabla Única: 1v16, 8v9, 4v13, 5v12, 2v15, 7v10, 3v14, 6v11)
+    val octavosLlaves = remember(standingsUnica, matches, poBase) {
         val seeds = listOf(
-            OctavosSeed(1, "LLAVE 1 · CUADRO SUPERIOR", "1.° Zona A", "8.° Zona B", a1, b8),
-            OctavosSeed(2, "LLAVE 2 · CUADRO SUPERIOR", "4.° Zona B", "5.° Zona A", b4, a5),
-            OctavosSeed(3, "LLAVE 3 · CUADRO SUPERIOR", "2.° Zona B", "7.° Zona A", b2, a7),
-            OctavosSeed(4, "LLAVE 4 · CUADRO SUPERIOR", "3.° Zona A", "6.° Zona B", a3, b6),
-            OctavosSeed(5, "LLAVE 5 · CUADRO INFERIOR", "1.° Zona B", "8.° Zona A", b1, a8),
-            OctavosSeed(6, "LLAVE 6 · CUADRO INFERIOR", "4.° Zona A", "5.° Zona B", a4, b5),
-            OctavosSeed(7, "LLAVE 7 · CUADRO INFERIOR", "2.° Zona A", "7.° Zona B", a2, b7),
-            OctavosSeed(8, "LLAVE 8 · CUADRO INFERIOR", "3.° Zona B", "6.° Zona A", b3, a6)
+            OctavosSeed(1, "LLAVE 1 · CUADRO SUPERIOR", "1.° Tabla Única", "16.° Tabla Única", seedTeam(1), seedTeam(16)),
+            OctavosSeed(2, "LLAVE 2 · CUADRO SUPERIOR", "8.° Tabla Única", "9.° Tabla Única", seedTeam(8), seedTeam(9)),
+            OctavosSeed(3, "LLAVE 3 · CUADRO SUPERIOR", "4.° Tabla Única", "13.° Tabla Única", seedTeam(4), seedTeam(13)),
+            OctavosSeed(4, "LLAVE 4 · CUADRO SUPERIOR", "5.° Tabla Única", "12.° Tabla Única", seedTeam(5), seedTeam(12)),
+            OctavosSeed(5, "LLAVE 5 · CUADRO INFERIOR", "2.° Tabla Única", "15.° Tabla Única", seedTeam(2), seedTeam(15)),
+            OctavosSeed(6, "LLAVE 6 · CUADRO INFERIOR", "7.° Tabla Única", "10.° Tabla Única", seedTeam(7), seedTeam(10)),
+            OctavosSeed(7, "LLAVE 7 · CUADRO INFERIOR", "3.° Tabla Única", "14.° Tabla Única", seedTeam(3), seedTeam(14)),
+            OctavosSeed(8, "LLAVE 8 · CUADRO INFERIOR", "6.° Tabla Única", "11.° Tabla Única", seedTeam(6), seedTeam(11))
         )
         val octavosReales = matches
-            .filter { (it.tournament_id == null || it.tournament_id == 5) && it.matchday == 17 }
+            .filter { (it.tournament_id == null || it.tournament_id == 5) && it.matchday == poBase + 1 }
             .sortedWith(compareBy({ it.date ?: "" }, { it.id }))
         val assigned = reconcileOctavosMatches(seeds, octavosReales)
 
@@ -3032,7 +2892,7 @@ fun LigaPlayoffsView(
     }
 
     // Cuartos de Final
-    val cuartosLlaves = remember(octavosLlaves, matches) {
+    val cuartosLlaves = remember(octavosLlaves, matches, poBase) {
         val pairs = listOf(
             Triple(1, "CUARTO 1", ("Ganador Llave 1" to "Ganador Llave 2") to (octavosLlaves[0].winnerTeam to octavosLlaves[1].winnerTeam)),
             Triple(2, "CUARTO 2", ("Ganador Llave 3" to "Ganador Llave 4") to (octavosLlaves[2].winnerTeam to octavosLlaves[3].winnerTeam)),
@@ -3043,7 +2903,7 @@ fun LigaPlayoffsView(
             val (labels, teamsPair) = data
             val (label1, label2) = labels
             val (rawT1, rawT2) = teamsPair
-            val (m, w) = resolveMatch(rawT1, rawT2, expectedMatchday = 18)
+            val (m, w) = resolveMatch(rawT1, rawT2, expectedMatchday = poBase + 2)
             val (local, visit, localLbl, visitLbl) = when {
                 m != null -> {
                     val mHomeIsT1 = isSamePlayoffTeam(rawT1, m.homeTeam)
@@ -3079,7 +2939,7 @@ fun LigaPlayoffsView(
     }
 
     // Semifinales
-    val semiLlaves = remember(cuartosLlaves, matches) {
+    val semiLlaves = remember(cuartosLlaves, matches, poBase) {
         val c1 = cuartosLlaves[0]
         val c2 = cuartosLlaves[1]
         val c3 = cuartosLlaves[2]
@@ -3089,7 +2949,7 @@ fun LigaPlayoffsView(
             run {
                 val t1 = c1.winnerTeam
                 val t2 = c2.winnerTeam
-                val (m, w) = resolveMatch(t1, t2, expectedMatchday = 19)
+                val (m, w) = resolveMatch(t1, t2, expectedMatchday = poBase + 3)
                 val local = m?.homeTeam ?: t1
                 val visit = m?.awayTeam ?: t2
                 val lLbl = if (m != null && isSamePlayoffTeam(t2, m.homeTeam)) "Ganador Cuarto 2" else "Ganador Cuarto 1"
@@ -3099,7 +2959,7 @@ fun LigaPlayoffsView(
             run {
                 val t1 = c3.winnerTeam
                 val t2 = c4.winnerTeam
-                val (m, w) = resolveMatch(t1, t2, expectedMatchday = 19)
+                val (m, w) = resolveMatch(t1, t2, expectedMatchday = poBase + 3)
                 val local = m?.homeTeam ?: t1
                 val visit = m?.awayTeam ?: t2
                 val lLbl = if (m != null && isSamePlayoffTeam(t2, m.homeTeam)) "Ganador Cuarto 4" else "Ganador Cuarto 3"
@@ -3110,12 +2970,12 @@ fun LigaPlayoffsView(
     }
 
     // Final
-    val finalLlave = remember(semiLlaves, matches) {
+    val finalLlave = remember(semiLlaves, matches, poBase) {
         val s1 = semiLlaves[0]
         val s2 = semiLlaves[1]
         val t1 = s1.winnerTeam
         val t2 = s2.winnerTeam
-        val (m, w) = resolveMatch(t1, t2, expectedMatchday = 20)
+        val (m, w) = resolveMatch(t1, t2, expectedMatchday = poBase + 4)
         val local = m?.homeTeam ?: t1
         val visit = m?.awayTeam ?: t2
         val lLbl = if (m != null && isSamePlayoffTeam(t2, m.homeTeam)) "Ganador Semifinal 2" else "Ganador Semifinal 1"
@@ -3133,11 +2993,12 @@ fun LigaPlayoffsView(
         else -> octavosLlaves
     }
 
+    val torneoLabel = if (isClausuraPlayoffs) "Clausura 2027" else "Apertura 2027"
     val explicacionRonda = when (ronda) {
-        "OCTAVOS" -> "Partido único en la cancha del equipo mejor ubicado. Empate -> suplementario de 30 min y penales."
-        "CUARTOS" -> "Partido único en la cancha del mejor clasificado de la fase regular."
-        "SEMIFINAL" -> "Partido único en sede neutral. En caso de igualdad: alargue y penales."
-        "FINAL" -> "🏆 El club campeón del Clausura clasifica a fase de grupos de Copa Libertadores 2027 y juega el Trofeo de Campeones frente a Belgrano."
+        "OCTAVOS" -> "$torneoLabel · Clasifican los 16 mejores de la tabla única. Partido único en la cancha del mejor ubicado."
+        "CUARTOS" -> "$torneoLabel · Partido único en la cancha del mejor clasificado de la fase regular."
+        "SEMIFINAL" -> "$torneoLabel · Partido único en sede neutral. En caso de igualdad: alargue y penales."
+        "FINAL" -> "🏆 El campeón clasifica a fase de grupos de Copa Libertadores 2028 y al Trofeo de Campeones 2027."
         else -> ""
     }
 
@@ -3369,49 +3230,31 @@ fun LigaCopasYFinalesView(
     onMatchClick: (Match) -> Unit = {}
 ) {
     val allTeams = remember(teamsByGroup, matches) {
-        (teamsByGroup["Zona A"].orEmpty() +
-            teamsByGroup["Zona B"].orEmpty() +
+        (teamsByGroup["Liga Profesional"].orEmpty() +
+            teamsByGroup.values.flatten() +
             matches.flatMap { listOf(it.homeTeam, it.awayTeam) })
             .distinctBy { it.name.trim().lowercase() }
     }
 
     val belgranoTeam = remember(allTeams) {
         allTeams.find { it.name.contains("Belgrano", ignoreCase = true) }
-            ?: Team(id = 8304, name = "Belgrano (Córdoba)", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/4.png", group = "Zona B")
+            ?: Team(id = 8304, name = "Belgrano (Córdoba)", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/4.png", group = "Liga Profesional")
     }
 
-    val clausuraFinalMatch = remember(matches) {
-        matches.filter { it.tournament_id == 5 && it.matchday == 20 }
-            .maxByOrNull { it.date ?: "" }
+    val riverTeam = remember(allTeams) {
+        allTeams.find { it.name.contains("River Plate", ignoreCase = true) }
+            ?: Team(id = 8321, name = "River Plate", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/16.png", group = "Liga Profesional")
     }
 
-    val clausuraChampion = remember(clausuraFinalMatch, allTeams) {
-        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(clausuraFinalMatch)
-            ?: allTeams.find { it.name.contains("River Plate", ignoreCase = true) }
-            ?: Team(id = 8321, name = "River Plate", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/16.png", group = "Zona B")
+    // Boca Juniors cerró 2026 como Campeón de Liga (1.° Tabla Anual 2026) y Campeón Copa Argentina 2026
+    val bocaTeam = remember(allTeams) {
+        allTeams.find { it.name.contains("Boca Juniors", ignoreCase = true) }
+            ?: allTeams.find { it.name.contains("Boca", ignoreCase = true) && !it.name.contains("Unidos", ignoreCase = true) }
+            ?: Team(id = 8305, name = "Boca Juniors", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/5.png", group = "Liga Profesional")
     }
 
-    val bestAnnualTeam = remember(annualStandings, allTeams) {
-        val topDto = annualStandings.firstOrNull()
-        if (topDto != null) {
-            allTeams.find { it.name.contains(topDto.team_name, ignoreCase = true) }
-                ?: Team(id = topDto.team_id, name = topDto.team_name, flagUrl = topDto.logo_url, group = "Zona A")
-        } else {
-            allTeams.find { it.name.contains("Boca", ignoreCase = true) }
-                ?: Team(id = 8305, name = "Boca Juniors", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/5.png", group = "Zona A")
-        }
-    }
-
-    val copaArgFinalMatch = remember(matches) {
-        matches.filter { it.tournament_id == 6 && it.matchday == 6 }
-            .maxByOrNull { it.date ?: "" }
-    }
-
-    val copaArgChampion = remember(copaArgFinalMatch, allTeams, bestAnnualTeam) {
-        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(copaArgFinalMatch)
-            ?: allTeams.find { it.name.contains("Boca", ignoreCase = true) }
-            ?: bestAnnualTeam
-    }
+    val copaArgChampion = bocaTeam
+    val bestAnnual2026Team = bocaTeam
 
     val estudiantesTeam = remember(allTeams) {
         allTeams.find {
@@ -3419,12 +3262,12 @@ fun LigaCopasYFinalesView(
                 !it.name.contains("Río Cuarto", ignoreCase = true) &&
                 !it.name.contains("Rio Cuarto", ignoreCase = true) &&
                 !it.name.contains("Buenos Aires", ignoreCase = true)
-        } ?: Team(id = 8310, name = "Estudiantes de La Plata", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/8.png", group = "Zona A")
+        } ?: Team(id = 8310, name = "Estudiantes de La Plata", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/8.png", group = "Liga Profesional")
     }
 
     val rosarioCentralTeam = remember(allTeams) {
         allTeams.find { it.name.contains("Rosario Central", ignoreCase = true) }
-            ?: Team(id = 8322, name = "Rosario Central", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/17.png", group = "Zona B")
+            ?: Team(id = 8322, name = "Rosario Central", flagUrl = "https://a.espncdn.com/i/teamlogos/soccer/500/17.png", group = "Liga Profesional")
     }
 
     val trofeoCampeonesMatch = remember(matches) {
@@ -3435,8 +3278,8 @@ fun LigaCopasYFinalesView(
         }.maxByOrNull { it.date ?: "" }
     }
 
-    val trofeoCampeonesWinner = remember(trofeoCampeonesMatch) {
-        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(trofeoCampeonesMatch)
+    val trofeoCampeonesWinner = remember(trofeoCampeonesMatch, riverTeam) {
+        com.example.worldcup2026.data.util.KnockoutCalculator.getWinner(trofeoCampeonesMatch) ?: riverTeam
     }
 
     val supercopaInt2027Match = remember(matches) {
@@ -3455,7 +3298,7 @@ fun LigaCopasYFinalesView(
 
     val supercopaArg2025Match = remember(matches) {
         matches.filter {
-            (it.tournament_id == 5 && it.matchday == 105) ||
+            (it.tournament_id in listOf(5, 5026) && it.matchday == 105) ||
                 ((it.city?.contains("Supercopa Argentina", ignoreCase = true) == true ||
                     it.stadium?.contains("Supercopa Argentina", ignoreCase = true) == true) &&
                     (it.date ?: "") < "2026-12-20")
@@ -3486,7 +3329,7 @@ fun LigaCopasYFinalesView(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Todos los títulos y supercopas oficiales que entrega la Liga Profesional al culminar la temporada regular.",
+                        text = "Todos los títulos y supercopas oficiales de la Liga Profesional y el fútbol argentino.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.85f)
                     )
@@ -3494,17 +3337,42 @@ fun LigaCopasYFinalesView(
             }
         }
 
+        // Resumen de los 4 Superclásicos de 2027
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFF6F00).copy(alpha = 0.14f)),
+                border = androidx.compose.foundation.BorderStroke(0.8.dp, Color(0xFFFFB300).copy(alpha = 0.55f)),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "🔥 SUPERCLÁSICOS 2027 (BOCA vs. RIVER)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFFFFD54F)
+                    )
+                    Text("• Apertura Fecha 10 (04/04/2027) · La Bombonera", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
+                    Text("• Clausura Fecha 10 (12/09/2027) · Monumental", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
+                    Text("• Supercopa Argentina 2026/27 · Fecha y sede a confirmar", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
+                    Text("• Supercopa Internacional 2026/27 · Fecha y sede a confirmar", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
+                }
+            }
+        }
+
         // 1. Trofeo de Campeones 2026
         item {
-            val tcTeam1 = trofeoCampeonesMatch?.homeTeam ?: clausuraChampion
+            val tcTeam1 = trofeoCampeonesMatch?.homeTeam ?: riverTeam
             val tcTeam2 = trofeoCampeonesMatch?.awayTeam ?: belgranoTeam
             val tcVenue = listOfNotNull(
                 trofeoCampeonesMatch?.stadium?.takeIf { it.isNotBlank() },
                 "Córdoba"
             ).distinct().joinToString(" · ").ifBlank { "Estadio Mario Alberto Kempes · Córdoba" }
-            val tcBadge = if (trofeoCampeonesMatch?.date?.startsWith("2026-12-19") == true &&
-                trofeoCampeonesMatch.status.equals("Scheduled", ignoreCase = true)
-            ) "Hoy 19:30 hs · Final Única" else "Título Oficial de Liga"
+            val tcBadge = if (trofeoCampeonesMatch?.status?.equals("Finished", ignoreCase = true) == true) {
+                "🏆 Finalizada · Campeón: ${trofeoCampeonesWinner.name}"
+            } else {
+                "Título Oficial de Liga · 19/12/2026"
+            }
 
             CopaFinalCard(
                 title = "TROFEO DE CAMPEONES 2026",
@@ -3520,7 +3388,7 @@ fun LigaCopasYFinalesView(
             )
         }
 
-        // 2. Supercopa Argentina 2026/27
+        // 2. Supercopa Argentina 2026/27 (SUPERCLÁSICO)
         item {
             CopaFinalCard(
                 title = "SUPERCOPA ARGENTINA 2026/27",
@@ -3528,25 +3396,25 @@ fun LigaCopasYFinalesView(
                 team1 = supercopaArg2027Match?.homeTeam ?: copaArgChampion,
                 team1Seed = "Campeón Copa Argentina 2026",
                 team2 = supercopaArg2027Match?.awayTeam ?: trofeoCampeonesWinner,
-                team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
+                team2Seed = "Campeón Trofeo de Campeones 2026",
                 venue = supercopaArg2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "A confirmar por AFA · 2027",
-                officialBadge = "Copa Nacional Oficial AFA",
+                officialBadge = "🔥 SUPERCLÁSICO · Copa AFA",
                 match = supercopaArg2027Match,
                 onClick = { if (supercopaArg2027Match != null) onMatchClick(supercopaArg2027Match) }
             )
         }
 
-        // 3. Supercopa Internacional 2026/27
+        // 3. Supercopa Internacional 2026/27 (SUPERCLÁSICO)
         item {
             CopaFinalCard(
                 title = "SUPERCOPA INTERNACIONAL 2026/27",
-                subTitle = "Ganador del Trofeo de Campeones vs. Campeón de Liga (Tabla Anual)",
-                team1 = supercopaInt2027Match?.homeTeam ?: bestAnnualTeam,
+                subTitle = "Ganador del Trofeo de Campeones vs. Campeón de Liga (Tabla Anual 2026)",
+                team1 = supercopaInt2027Match?.homeTeam ?: bestAnnual2026Team,
                 team1Seed = "Campeón de Liga (1.° Tabla Anual 2026)",
                 team2 = supercopaInt2027Match?.awayTeam ?: trofeoCampeonesWinner,
-                team2Seed = if (trofeoCampeonesWinner != null) "Campeón Trofeo de Campeones 2026" else "Ganador Trofeo de Campeones (River Plate o Belgrano)",
+                team2Seed = "Campeón Trofeo de Campeones 2026",
                 venue = supercopaInt2027Match?.stadium?.takeIf { it.isNotBlank() } ?: "A confirmar por AFA · 2027",
-                officialBadge = "Campeón de Liga · Anual",
+                officialBadge = "🔥 SUPERCLÁSICO · Anual vs Trofeo",
                 match = supercopaInt2027Match,
                 onClick = { if (supercopaInt2027Match != null) onMatchClick(supercopaInt2027Match) }
             )
@@ -3970,10 +3838,16 @@ fun getSudamericanaStageName(md: Int): String = when (md) {
 }
 
 fun getLigaProfesionalStageName(md: Int): String = when (md) {
-    17 -> "Octavos"
-    18 -> "Cuartos"
-    19 -> "Semifinal"
-    20 -> "Final"
+    in 1..15 -> "Ap. Fecha $md"
+    in 16..30 -> "Cl. Fecha ${md - 15}"
+    101 -> "Ap. · Octavos"
+    102 -> "Ap. · Cuartos"
+    103 -> "Ap. · Semis"
+    104 -> "Ap. · Final"
+    201 -> "Cl. · Octavos"
+    202 -> "Cl. · Cuartos"
+    203 -> "Cl. · Semis"
+    204 -> "Cl. · Final"
     105 -> "Supercopa"
     else -> "Fecha $md"
 }
@@ -4165,17 +4039,23 @@ fun TournamentFixtureView(
         processedMatches.groupBy { it.matchday ?: 1 }.toSortedMap()
     }
 
-    val hasCompleteOctavos = remember(matchdaysGrouped, isLigaProfesional) {
-        isLigaProfesional && (matchdaysGrouped[17]?.size ?: 0) >= 8
+    val isClausuraPeriod = remember(matchdaysGrouped) {
+        java.time.LocalDate.now().monthValue >= 7 ||
+            matchdaysGrouped.keys.any { it in 16..30 && matchdaysGrouped[it]?.any { m -> m.status.equals("Finished", ignoreCase = true) || m.status.equals("LIVE", ignoreCase = true) } == true }
     }
-    val hasCompleteCuartos = remember(matchdaysGrouped, isLigaProfesional) {
-        isLigaProfesional && (matchdaysGrouped[18]?.size ?: 0) >= 4
+    val poBase = if (isClausuraPeriod) 200 else 100
+
+    val hasCompleteOctavos = remember(matchdaysGrouped, isLigaProfesional, poBase) {
+        isLigaProfesional && (matchdaysGrouped[poBase + 1]?.size ?: 0) >= 8
     }
-    val hasCompleteSemis = remember(matchdaysGrouped, isLigaProfesional) {
-        isLigaProfesional && (matchdaysGrouped[19]?.size ?: 0) >= 2
+    val hasCompleteCuartos = remember(matchdaysGrouped, isLigaProfesional, poBase) {
+        isLigaProfesional && (matchdaysGrouped[poBase + 2]?.size ?: 0) >= 4
     }
-    val hasCompleteFinal = remember(matchdaysGrouped, isLigaProfesional) {
-        isLigaProfesional && matchdaysGrouped[20]?.any {
+    val hasCompleteSemis = remember(matchdaysGrouped, isLigaProfesional, poBase) {
+        isLigaProfesional && (matchdaysGrouped[poBase + 3]?.size ?: 0) >= 2
+    }
+    val hasCompleteFinal = remember(matchdaysGrouped, isLigaProfesional, poBase) {
+        isLigaProfesional && matchdaysGrouped[poBase + 4]?.any {
             !com.example.worldcup2026.data.util.KnockoutCalculator.isPlaceholderTeam(it.homeTeam) &&
                 !com.example.worldcup2026.data.util.KnockoutCalculator.isPlaceholderTeam(it.awayTeam)
         } == true
@@ -4194,11 +4074,14 @@ fun TournamentFixtureView(
             isCopaArgentina -> listOf(1, 2, 3, 4, 5, 6)
             isLigaProfesional -> matchdaysGrouped.keys.filter { md ->
                 when (md) {
-                    in 1..16 -> true
-                    17 -> hasCompleteOctavos
-                    18 -> hasCompleteCuartos
-                    19 -> hasCompleteSemis
-                    20 -> hasCompleteFinal
+                    in 1..30 -> true
+                    101, 201 -> (matchdaysGrouped[md]?.size ?: 0) >= 8
+                    102, 202 -> (matchdaysGrouped[md]?.size ?: 0) >= 4
+                    103, 203 -> (matchdaysGrouped[md]?.size ?: 0) >= 2
+                    104, 204 -> matchdaysGrouped[md]?.any {
+                        !com.example.worldcup2026.data.util.KnockoutCalculator.isPlaceholderTeam(it.homeTeam) &&
+                            !com.example.worldcup2026.data.util.KnockoutCalculator.isPlaceholderTeam(it.awayTeam)
+                    } == true
                     else -> false
                 }
             }
@@ -4214,16 +4097,17 @@ fun TournamentFixtureView(
         hasCompleteSemis,
         hasCompleteFinal
     ) {
+        // Códigos UI 901..906 para evitar colisión con matchdays reales de Playoffs Apertura (101..104)
         when {
             isLigaProfesional -> listOfNotNull(
-                if (!hasCompleteOctavos) 101 to "OCTAVOS" else null,
-                if (!hasCompleteCuartos) 102 to "CUARTOS" else null,
-                if (!hasCompleteSemis) 103 to "SEMIFINAL" else null,
-                if (!hasCompleteFinal) 104 to "FINAL" else null,
-                105 to "COPAS Y FINALES"
+                if (!hasCompleteOctavos) 901 to "OCTAVOS" else null,
+                if (!hasCompleteCuartos) 902 to "CUARTOS" else null,
+                if (!hasCompleteSemis) 903 to "SEMIFINAL" else null,
+                if (!hasCompleteFinal) 904 to "FINAL" else null,
+                905 to "COPAS Y FINALES"
             )
             isLibertadores || isSudamericana -> listOf(
-                106 to "COPAS Y FINALES"
+                906 to "COPAS Y FINALES"
             )
             else -> emptyList()
         }
@@ -4357,28 +4241,29 @@ fun TournamentFixtureView(
             }
         }
 
-        if (selectedMatchday in 101..104) {
+        if (selectedMatchday in 901..904) {
             val rondaName = when (selectedMatchday) {
-                101 -> "OCTAVOS"
-                102 -> "CUARTOS"
-                103 -> "SEMIFINAL"
-                104 -> "FINAL"
+                901 -> "OCTAVOS"
+                902 -> "CUARTOS"
+                903 -> "SEMIFINAL"
+                904 -> "FINAL"
                 else -> "OCTAVOS"
             }
             LigaPlayoffsView(
                 ronda = rondaName,
                 teamsByGroup = teamsByGroup,
                 matches = allMatches,
+                isClausuraPlayoffs = isClausuraPeriod,
                 onMatchClick = onMatchClick
             )
-        } else if (selectedMatchday == 105) {
+        } else if (selectedMatchday == 905) {
             LigaCopasYFinalesView(
                 matches = globalMatches,
                 teamsByGroup = teamsByGroup,
                 annualStandings = annualStandings,
                 onMatchClick = onMatchClick
             )
-        } else if (selectedMatchday == 106) {
+        } else if (selectedMatchday == 906) {
             ConmebolCopasYFinalesView(
                 allMatches = globalMatches,
                 onMatchClick = onMatchClick

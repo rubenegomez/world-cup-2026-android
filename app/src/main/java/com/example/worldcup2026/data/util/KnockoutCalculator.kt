@@ -22,7 +22,7 @@ object KnockoutCalculator {
 
     private val KNOCKOUT_SEQUENCES: Map<Int, List<List<Int>>> = mapOf(
         6 to listOf(listOf(1, 2, 3, 4, 5, 6)),
-        5 to listOf(listOf(17, 18, 19, 20)),
+        5 to listOf(listOf(101, 102, 103, 104), listOf(201, 202, 203, 204)),
         3 to listOf(listOf(10, 11, 12, 13)),
         4 to listOf(listOf(8, 9, 10, 11, 12)),
         8 to listOf(listOf(43, 44, 45)),

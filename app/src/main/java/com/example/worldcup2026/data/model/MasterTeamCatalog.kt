@@ -68,9 +68,9 @@ object MasterTeamCatalog {
         MasterTeam("Venezuela", "https://ellocodelpedal.duckdns.org/img/teams/venezuela.png", 2, "CONMEBOL")
     )
 
-    // 2. LIGA PROFESIONAL DE FÚTBOL (30)
+    // 2. LIGA PROFESIONAL DE FÚTBOL 2027 (30)
     val LIGA_PROFESIONAL = listOf(
-        MasterTeam("Aldosivi", "https://a.espncdn.com/i/teamlogos/soccer/500/9739.png", 5, "Liga Profesional"),
+        MasterTeam("Deportivo Madryn", "https://a.espncdn.com/i/teamlogos/soccer/500/17701.png", 5, "Liga Profesional"),
         MasterTeam("Argentinos Juniors", "https://a.espncdn.com/i/teamlogos/soccer/500/3.png", 5, "Liga Profesional"),
         MasterTeam("Atlético Tucumán", "https://a.espncdn.com/i/teamlogos/soccer/500/9785.png", 5, "Liga Profesional"),
         MasterTeam("Banfield", "https://a.espncdn.com/i/teamlogos/soccer/500/235.png", 5, "Liga Profesional"),
@@ -81,8 +81,8 @@ object MasterTeamCatalog {
         MasterTeam("Defensa y Justicia", "https://a.espncdn.com/i/teamlogos/soccer/500/8950.png", 5, "Liga Profesional"),
         MasterTeam("Deportivo Riestra", "https://a.espncdn.com/i/teamlogos/soccer/500/17702.png", 5, "Liga Profesional"),
         MasterTeam("Estudiantes de La Plata", "https://a.espncdn.com/i/teamlogos/soccer/500/8.png", 5, "Liga Profesional"),
-        MasterTeam("Estudiantes de Río Cuarto", "https://a.espncdn.com/i/teamlogos/soccer/500/19688.png", 5, "Liga Profesional"),
-        MasterTeam("Gimnasia (Mendoza)", "https://a.espncdn.com/i/teamlogos/soccer/500/17703.png", 5, "Liga Profesional"),
+        MasterTeam("Godoy Cruz Antonio Tomba", "https://a.espncdn.com/i/teamlogos/soccer/500/6756.png", 5, "Liga Profesional"),
+        MasterTeam("Gimnasia y Esgrima (Mendoza)", "https://a.espncdn.com/i/teamlogos/soccer/500/17703.png", 5, "Liga Profesional"),
         MasterTeam("Gimnasia La Plata", "https://a.espncdn.com/i/teamlogos/soccer/500/9.png", 5, "Liga Profesional"),
         MasterTeam("Huracán", "https://a.espncdn.com/i/teamlogos/soccer/500/10.png", 5, "Liga Profesional"),
         MasterTeam("Independiente", "https://a.espncdn.com/i/teamlogos/soccer/500/11.png", 5, "Liga Profesional"),

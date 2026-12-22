@@ -211,7 +211,7 @@ fun AboutScreen() {
         // Pie de página Legal
         item {
             Text(
-                text = "© 2026 Rubén & Antigravity. Todos los derechos reservados.\n\nArena Prode y Torneos es una herramienta independiente de resultados y pronósticos deportivos. Los nombres de equipos y marcas se utilizan con fines puramente informativos.",
+                text = "© 2026-2027 Rubén & Antigravity. Todos los derechos reservados.\n\nArena Prode y Torneos es una herramienta independiente de resultados y pronósticos deportivos. Los nombres de equipos y marcas se utilizan con fines puramente informativos.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
                 textAlign = TextAlign.Center,
@@ -326,6 +326,16 @@ private val PROMOTED_APPS = listOf(
         gradientColors = listOf(Color(0xFF0A2540), Color(0xFF061528)),
         targetUrl = "https://ellocodelpedal.duckdns.org/bondi.html",
         badgeText = "TRANSPORTE"
+    ),
+    PromotedApp(
+        title = "Familia Segura",
+        category = "Seguridad Familiar",
+        description = "Avisá al llegar bien, alertas SOS y tranquilidad familiar sin rastreo continuo 24/7.",
+        icon = Icons.Default.Lock,
+        iconTint = Color(0xFF10B981),
+        gradientColors = listOf(Color(0xFF0B3B2E), Color(0xFF051C16)),
+        targetUrl = "https://ellocodelpedal.duckdns.org/familia-segura.html",
+        badgeText = "SEGURIDAD"
     ),
     PromotedApp(
         title = "Los Fondos del Loco",
