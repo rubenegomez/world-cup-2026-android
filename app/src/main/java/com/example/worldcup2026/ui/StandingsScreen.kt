@@ -589,13 +589,7 @@ fun StandingsScreen(
         }
 
         val filteredMatches = remember(matches, tournamentFormat, tournamentId) {
-            if (tournamentFormat == TournamentFormat.LIGA_PROFESIONAL) {
-                matches.filter { match ->
-                    match.tournament_id == null || match.tournament_id in listOf(5, 25, 26, 27, 28, 29, 34)
-                }
-            } else {
-                matches.filter { match -> match.tournament_id == null || match.tournament_id == tournamentId }
-            }
+            matches.filter { match -> match.tournament_id == null || match.tournament_id == tournamentId }
         }
 
         Box(modifier = Modifier.weight(1f)) {

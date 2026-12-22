@@ -101,7 +101,7 @@ fun DailyMatchesScreen(
     val availableMatchdays = remember(tournamentMatches, singleSelectedTourneyId) {
         tournamentMatches
             .mapNotNull { it.matchday ?: if (it.tournament_id == 1 && it.id in 1..72) ((it.id - 1) / 16 + 1) else null }
-            .filter { if (singleSelectedTourneyId == 5) it in 1..20 else it > 0 }
+            .filter { if (singleSelectedTourneyId == 5) (it in 1..30 || it in 101..104 || it in 201..204) else it > 0 }
             .distinct()
             .sorted()
     }
@@ -328,14 +328,7 @@ fun DailyMatchesScreen(
                     }
 
                     val matchdayHeaderLabel = when (singleSelectedTourneyId) {
-                        5 -> when (selectedMatchday) {
-                            17 -> "🏆 OCTAVOS DE FINAL"
-                            18 -> "🏆 CUARTOS DE FINAL"
-                            19 -> "🏆 SEMIFINALES"
-                            20 -> "🏆 GRAN FINAL"
-                            105 -> "🏆 SUPERCOPA ARGENTINA"
-                            else -> "⚽ FECHA $selectedMatchday DE 16"
-                        }
+                        5 -> "⚽ ${getLigaProfesionalStageName(selectedMatchday!!).uppercase()}"
                         3 -> "🏆 ${getLibertadoresStageName(selectedMatchday!!).uppercase()}"
                         4 -> "🏆 ${getSudamericanaStageName(selectedMatchday!!).uppercase()}"
                         6 -> "🏆 ${getCopaArgentinaStageName(selectedMatchday!!).uppercase()}"
@@ -345,12 +338,7 @@ fun DailyMatchesScreen(
                         34 -> "🏆 TROFEO DE CAMPEONES"
                         26 -> "🏆 SUPERCOPA ARGENTINA"
                         27 -> "🏆 SUPERCOPA INTERNACIONAL"
-                        99 -> when (selectedMatchday) {
-                            1 -> "🏆 FINAL · IDA"
-                            2 -> "🏆 FINAL · VUELTA"
-                            3 -> "🏆 FINAL · DESEMPATE"
-                            else -> "🏆 PARTIDO $selectedMatchday"
-                        }
+                        99 -> "🏆 OTROS PARTIDOS / AMISTOSOS"
                         else -> "⚽ FECHA $selectedMatchday DE ${availableMatchdays.maxOrNull() ?: 0}"
                     }
                     Text(
