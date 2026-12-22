@@ -176,7 +176,12 @@ object UnityAdsManager {
         mainHandler.post { setupInterstitialAd() }
     }
 
-    fun showRewardedAd(activity: Activity, onRewardGranted: () -> Unit, onFallback: () -> Unit) {
+    fun showRewardedAd(
+        activity: Activity,
+        onRewardGranted: () -> Unit,
+        onFallback: () -> Unit,
+        rewardToastMessage: String = "🎉 ¡2 horas sin publicidad activadas!"
+    ) {
         if (!isInitialized) {
             init(activity)
             onFallback()
@@ -191,7 +196,7 @@ object UnityAdsManager {
 
         pendingRewardGranted = {
             onRewardGranted()
-            Toast.makeText(activity, "🎉 ¡2 horas sin publicidad activadas!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, rewardToastMessage, Toast.LENGTH_SHORT).show()
         }
         pendingRewardFallback = onFallback
         ad.showAd(activity)

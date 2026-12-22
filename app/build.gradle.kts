@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.worldcup2026"
         minSdk = 24
         targetSdk = 34
-        versionCode = 103
-        versionName = "1.9.20"
+        versionCode = 104
+        versionName = "1.9.21"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

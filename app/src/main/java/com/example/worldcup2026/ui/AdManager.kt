@@ -145,6 +145,81 @@ object AdManager {
         }
     }
 
+    private const val PREF_AI_UNLOCKED_UNTIL = "ai_prediction_unlocked_until"
+    private const val AI_UNLOCK_DURATION_MS = 24L * 60L * 60L * 1000L
+
+    val aiPredictionUnlockedUntil = androidx.compose.runtime.mutableStateOf(0L)
+
+    fun syncAiPredictionState(context: Context): Long {
+        return try {
+            val prefs = context.getSharedPreferences("world_cup_prefs", Context.MODE_PRIVATE)
+            val until = prefs.getLong(PREF_AI_UNLOCKED_UNTIL, 0L)
+            aiPredictionUnlockedUntil.value = until
+            until
+        } catch (_: Exception) {
+            0L
+        }
+    }
+
+    fun isAiPredictionUnlocked(context: Context): Boolean {
+        return System.currentTimeMillis() < syncAiPredictionState(context)
+    }
+
+    fun unlockAiPredictionFor24Hours(context: Context): Long {
+        val until = System.currentTimeMillis() + AI_UNLOCK_DURATION_MS
+        try {
+            val prefs = context.getSharedPreferences("world_cup_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putLong(PREF_AI_UNLOCKED_UNTIL, until).apply()
+        } catch (_: Exception) {
+        }
+        aiPredictionUnlockedUntil.value = until
+        return until
+    }
+
+    fun resetAiPredictionUnlockForBeta(context: Context) {
+        if (!com.example.worldcup2026.BuildConfig.IS_BETA) return
+        try {
+            val prefs = context.getSharedPreferences("world_cup_prefs", Context.MODE_PRIVATE)
+            prefs.edit().putLong(PREF_AI_UNLOCKED_UNTIL, 0L).apply()
+        } catch (_: Exception) {
+        }
+        aiPredictionUnlockedUntil.value = 0L
+    }
+
+    // Recompensa independiente para Predicción IA (1 video = 24 horas en todos los partidos).
+    // No modifica `ad_free_until` (mantiene separada la recompensa de 2 hs sin publicidad).
+    fun showAiPredictionRewardedAd(context: Context, onUnlocked: () -> Unit) {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+            unlockAiPredictionFor24Hours(context)
+            Toast.makeText(context, "🧪 [BETA] Predicción IA desbloqueada por 24 hs", Toast.LENGTH_SHORT).show()
+            onUnlocked()
+            return
+        }
+        val activity = context as? Activity ?: run {
+            unlockAiPredictionFor24Hours(context)
+            onUnlocked()
+            return
+        }
+
+        val unlockWithHouseFallback: () -> Unit = {
+            showHouseVideoAd {
+                unlockAiPredictionFor24Hours(activity)
+                Toast.makeText(activity, "🤖 ¡Predicción IA desbloqueada por 24 horas!", Toast.LENGTH_SHORT).show()
+                onUnlocked()
+            }
+        }
+
+        UnityAdsManager.showRewardedAd(
+            activity = activity,
+            onRewardGranted = {
+                unlockAiPredictionFor24Hours(activity)
+                onUnlocked()
+            },
+            onFallback = unlockWithHouseFallback,
+            rewardToastMessage = "🤖 ¡Predicción IA desbloqueada por 24 horas!"
+        )
+    }
+
     // Rotación de Recompensas: 0 -> Unity Ads, 1 -> Adsterra (Smartlink), 2 -> Videos Propios
     fun showRewardedAd(context: Context, onRewardGranted: () -> Unit) {
         if (com.example.worldcup2026.BuildConfig.IS_BETA) {

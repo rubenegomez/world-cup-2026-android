@@ -2537,6 +2537,476 @@ fun computeSmartPredictionAnalysis(match: Match, allMatches: List<Match>): Smart
     )
 }
 
+private object AiPredictionMemoryCache {
+    val map = mutableMapOf<Int, com.example.worldcup2026.data.api.AiPredictionDto>()
+}
+
+private fun formatShortAiTeam(name: String): String {
+    return when (name.trim()) {
+        "Godoy Cruz Antonio Tomba" -> "Godoy Cruz"
+        "Estudiantes de La Plata" -> "Estudiantes"
+        "Gimnasia y Esgrima La Plata" -> "Gimnasia LP"
+        "Gimnasia de Mendoza" -> "Gimnasia Mza"
+        "Argentinos Juniors" -> "Argentinos"
+        "Atlético Tucumán" -> "Atl. Tucumán"
+        "Independiente Rivadavia" -> "Ind. Rivadavia"
+        "Defensa y Justicia" -> "Defensa"
+        "Rosario Central" -> "Central"
+        "Newell's Old Boys" -> "Newell's"
+        "Unión de Santa Fe" -> "Unión"
+        "Vélez Sarsfield" -> "Vélez"
+        "Boca Juniors" -> "Boca"
+        "River Plate" -> "River"
+        "Racing Club" -> "Racing"
+        else -> name.trim().take(14)
+    }
+}
+
+private fun formatAiRemainingTime(untilMs: Long, nowMs: Long): String {
+    val diffMs = (untilMs - nowMs).coerceAtLeast(0L)
+    val totalMinutes = diffMs / 60_000L
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+}
+
+@Composable
+private fun ScoreAiPredictionCard(
+    match: Match,
+    fallbackAnalysis: SmartPredictionAnalysis,
+    isEditing: Boolean = false,
+    onApplyPrediction: ((String, Int?, Int?) -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val unlockedUntil by AdManager.aiPredictionUnlockedUntil
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(Unit) {
+        AdManager.syncAiPredictionState(context)
+        nowMs = System.currentTimeMillis()
+    }
+
+    LaunchedEffect(unlockedUntil) {
+        while (unlockedUntil > System.currentTimeMillis()) {
+            nowMs = System.currentTimeMillis()
+            kotlinx.coroutines.delay(60_000L)
+        }
+        nowMs = System.currentTimeMillis()
+    }
+
+    val isUnlocked = nowMs < unlockedUntil
+
+    if (!isUnlocked) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFF0F172A),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.45f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "🤖 SCORE AI · PREDICCIÓN AVANZADA",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF00E5FF),
+                        letterSpacing = 0.4.sp
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFFFFD700).copy(alpha = 0.18f),
+                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFFFFD700).copy(alpha = 0.6f))
+                    ) {
+                        Text(
+                            text = "🔒 24 HS",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFFFFD700),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                // Vista previa visual bloqueada (sin cuotas ni chat)
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFF1E293B).copy(alpha = 0.7f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("1-X-2: ••% | ••% | ••%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.7f))
+                            Text("xG: •.•• vs •.••", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF00E5FF).copy(alpha = 0.75f))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("Top 1: •-•", "Top 2: •-•", "Top 3: •-•").forEach { tag ->
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = Color.White.copy(alpha = 0.08f)
+                                ) {
+                                    Text(
+                                        text = tag,
+                                        fontSize = 10.sp,
+                                        color = Color.White.copy(alpha = 0.7f),
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Text(
+                            text = "• Incluye 3 claves tácticas y resumen Poisson calibrado por liga.",
+                            fontSize = 10.sp,
+                            color = Color.White.copy(alpha = 0.65f)
+                        )
+                    }
+                }
+
+                Text(
+                    text = "Mirá 1 video corto para desbloquear la Predicción IA en TODOS los partidos y torneos durante 24 horas.",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    color = Color.White.copy(alpha = 0.85f)
+                )
+
+                Button(
+                    onClick = {
+                        com.example.worldcup2026.data.util.SoundManager.playTic()
+                        AdManager.showAiPredictionRewardedAd(context) {}
+                    },
+                    modifier = Modifier.fillMaxWidth().height(40.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E5FF))
+                ) {
+                    Text(
+                        text = if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+                            "🧪 Beta: Desbloquear IA 24 hs"
+                        } else {
+                            "▶ Ver 1 video · Desbloquear IA 24 hs"
+                        },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.Black
+                    )
+                }
+            }
+        }
+        return
+    }
+
+    var aiData by remember(match.id) { mutableStateOf(AiPredictionMemoryCache.map[match.id]) }
+    var isLoading by remember(match.id) { mutableStateOf(aiData == null) }
+    var isOfflineFallback by remember(match.id) { mutableStateOf(false) }
+
+    LaunchedEffect(match.id, isUnlocked) {
+        if (aiData != null) return@LaunchedEffect
+        isLoading = true
+        isOfflineFallback = false
+        try {
+            val res = com.example.worldcup2026.data.api.NetworkModule.apiService.getMatchAiPrediction(match.id)
+            AiPredictionMemoryCache.map[match.id] = res
+            aiData = res
+        } catch (_: Exception) {
+            isOfflineFallback = true
+        } finally {
+            isLoading = false
+        }
+    }
+
+    val remainingLabel = remember(unlockedUntil, nowMs) {
+        formatAiRemainingTime(unlockedUntil, nowMs)
+    }
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = Color(0xFF0F172A),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF00E5FF).copy(alpha = 0.5f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Cabecera Score AI + Tiempo restante
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "🤖 SCORE AI",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF00E5FF)
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFF10B981).copy(alpha = 0.2f),
+                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFF10B981).copy(alpha = 0.6f))
+                    ) {
+                        Text(
+                            text = "✓ Activa · $remainingLabel",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF6EE7B7),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+                    Text(
+                        text = "🔒 Probar bloqueo",
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFFAB91),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .clickable { AdManager.resetAiPredictionUnlockForBeta(context) }
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                    )
+                }
+            }
+
+            if (isLoading) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = Color(0xFF00E5FF)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Calculando modelo Poisson + IA...",
+                        fontSize = 11.sp,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                }
+            } else {
+                val homeProb = aiData?.homeProb ?: fallbackAnalysis.homeProb
+                val drawProb = aiData?.drawProb ?: fallbackAnalysis.drawProb
+                val awayProb = aiData?.awayProb ?: fallbackAnalysis.awayProb
+                val confidence = aiData?.confidence ?: when {
+                    maxOf(homeProb, drawProb, awayProb) >= 52 -> "Alta"
+                    maxOf(homeProb, drawProb, awayProb) >= 40 -> "Media"
+                    else -> "Parejo"
+                }
+                val confidenceColor = when (confidence) {
+                    "Alta" -> Color(0xFF10B981)
+                    "Media" -> Color(0xFFFFD700)
+                    else -> Color(0xFF38BDF8)
+                }
+                val suggestedWinner = aiData?.suggestedWinner ?: fallbackAnalysis.suggestedWinner
+                val suggestedLabel = aiData?.suggestedLabel?.takeIf { it.isNotBlank() } ?: fallbackAnalysis.suggestedLabel
+                val suggestedHome = aiData?.suggestedHomeScore ?: fallbackAnalysis.suggestedHomeScore ?: 1
+                val suggestedAway = aiData?.suggestedAwayScore ?: fallbackAnalysis.suggestedAwayScore ?: 0
+                val topScores = aiData?.topScores ?: listOf(
+                    com.example.worldcup2026.data.api.AiTopScoreDto(suggestedHome, suggestedAway, 0)
+                )
+                val homeShort = formatShortAiTeam(match.homeTeam.name)
+                val awayShort = formatShortAiTeam(match.awayTeam.name)
+
+                // Sugerencia principal + confianza
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = Color(0xFFFFD700)
+                    ) {
+                        Text(
+                            text = "💡 $suggestedLabel",
+                            color = Color.Black,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = confidenceColor.copy(alpha = 0.2f),
+                        border = androidx.compose.foundation.BorderStroke(0.5.dp, confidenceColor.copy(alpha = 0.7f))
+                    ) {
+                        Text(
+                            text = if (isOfflineFallback) "Offline · $confidence" else "Confianza: $confidence",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = confidenceColor,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                // Barra 1-X-2
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp))) {
+                        Box(modifier = Modifier.weight(homeProb.coerceAtLeast(1).toFloat()).fillMaxHeight().background(Color(0xFF4CAF50)))
+                        Box(modifier = Modifier.weight(drawProb.coerceAtLeast(1).toFloat()).fillMaxHeight().background(Color(0xFFFFC107)))
+                        Box(modifier = Modifier.weight(awayProb.coerceAtLeast(1).toFloat()).fillMaxHeight().background(Color(0xFFF44336)))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("🟩 $homeProb% $homeShort", fontSize = 10.sp, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("🟨 $drawProb% Emp.", fontSize = 10.sp, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.SemiBold)
+                        Text("🟥 $awayProb% $awayShort", fontSize = 10.sp, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+
+                // Franja xG
+                if (aiData != null) {
+                    val hXgStr = String.format(java.util.Locale.US, "%.2f", aiData!!.homeXg)
+                    val aXgStr = String.format(java.util.Locale.US, "%.2f", aiData!!.awayXg)
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFF1E293B),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("xG $homeShort: $hXgStr", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF86EFAC))
+                            Text("GOLES ESPERADOS", fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.5f))
+                            Text("$aXgStr :xG $awayShort", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFCA5A5))
+                        }
+                    }
+                }
+
+                // Top 3 Marcadores Exactos (tocables en edición)
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        text = if (isEditing && onApplyPrediction != null) {
+                            "Top 3 Marcadores Exactos (tocá uno para aplicar)"
+                        } else {
+                            "Top 3 Marcadores Exactos"
+                        },
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        topScores.take(3).forEachIndexed { idx, sc ->
+                            val isPrimary = idx == 0
+                            val pickWinner = when {
+                                sc.home > sc.away -> "L"
+                                sc.home < sc.away -> "V"
+                                else -> "E"
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isPrimary) Color(0xFF00E5FF).copy(alpha = 0.16f) else Color(0xFF1E293B),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (isPrimary) Color(0xFF00E5FF).copy(alpha = 0.7f) else Color.White.copy(alpha = 0.15f)
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable(enabled = isEditing && onApplyPrediction != null) {
+                                        com.example.worldcup2026.data.util.SoundManager.playTic()
+                                        onApplyPrediction?.invoke(pickWinner, sc.home, sc.away)
+                                    }
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = "${sc.home} - ${sc.away}",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = if (isPrimary) Color(0xFF00E5FF) else Color.White
+                                    )
+                                    if (sc.prob > 0) {
+                                        Text(
+                                            text = "${sc.prob}% prob.",
+                                            fontSize = 9.sp,
+                                            color = Color.White.copy(alpha = 0.7f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3 Claves tácticas
+                val keys = aiData?.tacticalKeys.orEmpty()
+                if (keys.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        keys.forEach { key ->
+                            Text(
+                                text = "• $key",
+                                fontSize = 10.sp,
+                                lineHeight = 14.sp,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                }
+
+                // Resumen narrativo IA
+                Text(
+                    text = aiData?.summaryText?.takeIf { it.isNotBlank() } ?: fallbackAnalysis.insightText,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    color = Color.White.copy(alpha = 0.78f)
+                )
+
+                if (isEditing && onApplyPrediction != null) {
+                    Button(
+                        onClick = {
+                            com.example.worldcup2026.data.util.SoundManager.playTic()
+                            onApplyPrediction(suggestedWinner, suggestedHome, suggestedAway)
+                        },
+                        modifier = Modifier.fillMaxWidth().height(36.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
+                    ) {
+                        Text(
+                            text = "⚡ Aplicar sugerencia ($suggestedHome-$suggestedAway)",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color.Black
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun MatchTeamStatsView(
     match: Match,
@@ -2553,76 +3023,13 @@ fun MatchTeamStatsView(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Bloque 1: Sugerencia Inteligente Destacada
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = Color(0xFFFFD700).copy(alpha = 0.12f),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD700).copy(alpha = 0.5f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("💡 Sugerencia Prode: ", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFFFFD700),
-                            modifier = Modifier.padding(start = 4.dp)
-                        ) {
-                            Text(
-                                text = analysis.suggestedLabel,
-                                color = Color.Black,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Black,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-
-                    if (isEditing && onApplyPrediction != null) {
-                        Button(
-                            onClick = {
-                                com.example.worldcup2026.data.util.SoundManager.playTic()
-                                onApplyPrediction(analysis.suggestedWinner, analysis.suggestedHomeScore, analysis.suggestedAwayScore)
-                            },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                            modifier = Modifier.height(26.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50))
-                        ) {
-                            Text("⚡ Aplicar", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = analysis.insightText,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = 11.sp,
-                    color = Color.White.copy(alpha = 0.85f)
-                )
-            }
-        }
-
-        // Bloque 2: Probabilidad Estimada
-        Column {
-            Text("Probabilidad Estimada (Historial + Momento)", style = MaterialTheme.typography.bodyMedium, color = Color.White, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp))) {
-                Box(modifier = Modifier.weight(analysis.homeProb.toFloat()).fillMaxHeight().background(Color(0xFF4CAF50)))
-                Box(modifier = Modifier.weight(analysis.drawProb.toFloat()).fillMaxHeight().background(Color(0xFFFFC107)))
-                Box(modifier = Modifier.weight(analysis.awayProb.toFloat()).fillMaxHeight().background(Color(0xFFF44336)))
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("🟩 ${analysis.homeProb}% (${match.homeTeam.name})", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.9f))
-                Text("🟨 ${analysis.drawProb}% (Empate)", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.9f))
-                Text("🟥 ${analysis.awayProb}% (${match.awayTeam.name})", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.9f))
-            }
-        }
+        // Bloques 1 y 2: Motor Score AI (monetizado 1 video = 24 hs, desbloqueado en Beta)
+        ScoreAiPredictionCard(
+            match = match,
+            fallbackAnalysis = analysis,
+            isEditing = isEditing,
+            onApplyPrediction = onApplyPrediction
+        )
         
         HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
         

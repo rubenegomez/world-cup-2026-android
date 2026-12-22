@@ -4384,8 +4384,9 @@ fun TournamentFixtureView(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item {
+                        val caYear = finalMatch?.date?.take(4)?.takeIf { it.length == 4 && it.all(Char::isDigit) } ?: "2027"
                         CopaFinalCard(
-                            title = "GRAN FINAL · COPA ARGENTINA 2026",
+                            title = "GRAN FINAL · COPA ARGENTINA $caYear",
                             subTitle = "Definición a partido único en sede neutral",
                             team1 = team1,
                             team1Seed = team1?.name ?: team1Seed,

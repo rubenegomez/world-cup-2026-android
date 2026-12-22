@@ -54,6 +54,9 @@ interface WorldCupApiService {
     @GET("api/tournaments/qualification-summary")
     suspend fun getQualificationSummary(): QualificationSummaryDto
 
+    @GET("api/matches/{id}/ai-prediction")
+    suspend fun getMatchAiPrediction(@Path("id") matchId: Int): AiPredictionDto
+
     @retrofit2.http.POST("api/admin/match/update")
     suspend fun updateMatchAdmin(@retrofit2.http.Body req: AdminMatchUpdateRequest): retrofit2.Response<Unit>
 
@@ -247,6 +250,36 @@ data class DescensoStandingDto(
     val total_pts: Int,
     val total_pj: Int,
     val promedio: Double
+)
+
+data class AiTopScoreDto(
+    val home: Int,
+    val away: Int,
+    val prob: Int
+)
+
+data class AiPredictionDto(
+    @com.google.gson.annotations.SerializedName("match_id") val matchId: Int,
+    @com.google.gson.annotations.SerializedName("tournament_id") val tournamentId: Int? = null,
+    @com.google.gson.annotations.SerializedName("model_version") val modelVersion: String = "poisson_dc_v1",
+    @com.google.gson.annotations.SerializedName("home_team") val homeTeam: String = "",
+    @com.google.gson.annotations.SerializedName("away_team") val awayTeam: String = "",
+    @com.google.gson.annotations.SerializedName("home_xg") val homeXg: Double = 0.0,
+    @com.google.gson.annotations.SerializedName("away_xg") val awayXg: Double = 0.0,
+    @com.google.gson.annotations.SerializedName("home_prob") val homeProb: Int = 34,
+    @com.google.gson.annotations.SerializedName("draw_prob") val drawProb: Int = 33,
+    @com.google.gson.annotations.SerializedName("away_prob") val awayProb: Int = 33,
+    val confidence: String = "Parejo",
+    @com.google.gson.annotations.SerializedName("suggested_winner") val suggestedWinner: String = "L,E",
+    @com.google.gson.annotations.SerializedName("suggested_label") val suggestedLabel: String = "",
+    @com.google.gson.annotations.SerializedName("suggested_home_score") val suggestedHomeScore: Int = 1,
+    @com.google.gson.annotations.SerializedName("suggested_away_score") val suggestedAwayScore: Int = 0,
+    @com.google.gson.annotations.SerializedName("top_scores") val topScores: List<AiTopScoreDto> = emptyList(),
+    @com.google.gson.annotations.SerializedName("tactical_keys") val tacticalKeys: List<String> = emptyList(),
+    @com.google.gson.annotations.SerializedName("summary_text") val summaryText: String = "",
+    @com.google.gson.annotations.SerializedName("narrative_source") val narrativeSource: String = "poisson_rules",
+    val cached: Boolean = false,
+    @com.google.gson.annotations.SerializedName("updated_at") val updatedAt: String = ""
 )
 
 data class GoleadorDto(
