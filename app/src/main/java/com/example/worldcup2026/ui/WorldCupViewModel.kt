@@ -54,6 +54,17 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
     private val _pendingRewardDialog = mutableStateOf<RewardDialogInfo?>(null)
     val pendingRewardDialog: State<RewardDialogInfo?> = _pendingRewardDialog
 
+    data class BetaLifecycleState(
+        val isBeta: Boolean = com.example.worldcup2026.BuildConfig.IS_BETA,
+        val isExpired: Boolean = false,
+        val isRemoteClosed: Boolean = false,
+        val daysRemaining: Int = com.example.worldcup2026.BuildConfig.BETA_TRIAL_DAYS,
+        val officialUpgradeUrl: String = "https://ellocodelpedal.duckdns.org/api/ai/go/arena-apk?src=beta_upgrade",
+        val closedMessage: String? = null
+    )
+    private val _betaLifecycleState = mutableStateOf(BetaLifecycleState())
+    val betaLifecycleState: State<BetaLifecycleState> = _betaLifecycleState
+
     private val _isAdBlockerDetected = mutableStateOf(false)
     val isAdBlockerDetected: State<Boolean> = _isAdBlockerDetected
     
@@ -107,6 +118,7 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
         checkPendingRewardDialog()
         checkClaimableRounds()
         startLiveTournamentsChecker()
+        recomputeBetaLifecycle()
         checkForUpdates()
         restoreUserPredictionsSession()
         checkAdBlocker()
@@ -233,6 +245,54 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private fun recomputeBetaLifecycle(
+        remoteClosed: Boolean? = null,
+        remoteExpiresAt: Long? = null,
+        remoteUrl: String? = null,
+        remoteMessage: String? = null
+    ) {
+        if (!com.example.worldcup2026.BuildConfig.IS_BETA) return
+        val prefs = getApplication<Application>().getSharedPreferences("world_cup_prefs", android.content.Context.MODE_PRIVATE)
+        val vCode = com.example.worldcup2026.BuildConfig.VERSION_CODE
+        val closedKey = "beta_closed_$vCode"
+        val expKey = "beta_expires_at_$vCode"
+        val editor = prefs.edit()
+        if (remoteClosed != null) editor.putBoolean(closedKey, remoteClosed)
+        if (remoteExpiresAt != null) editor.putLong(expKey, remoteExpiresAt)
+        if (!remoteUrl.isNullOrBlank()) editor.putString("beta_upgrade_url", remoteUrl)
+        if (remoteMessage != null) {
+            if (remoteMessage.isBlank()) editor.remove("beta_closed_msg")
+            else editor.putString("beta_closed_msg", remoteMessage)
+        }
+        editor.apply()
+
+        val savedRemoteClosed = prefs.getBoolean(closedKey, false)
+        val savedRemoteExpiresAt = prefs.getLong(expKey, 0L)
+        val savedUpgradeUrl = prefs.getString("beta_upgrade_url", null)
+            ?.takeIf { it.isNotBlank() }
+            ?: "https://ellocodelpedal.duckdns.org/api/ai/go/arena-apk?src=beta_upgrade"
+        val savedMessage = prefs.getString("beta_closed_msg", null)?.takeIf { it.isNotBlank() }
+
+        val buildExpiresAt = com.example.worldcup2026.BuildConfig.BETA_BUILD_TIME_MS +
+            com.example.worldcup2026.BuildConfig.BETA_TRIAL_DAYS * 86_400_000L
+        val effectiveExpiresAt = if (savedRemoteExpiresAt > 0L) minOf(buildExpiresAt, savedRemoteExpiresAt) else buildExpiresAt
+        val remainingMs = effectiveExpiresAt - System.currentTimeMillis()
+        val daysRemaining = kotlin.math.ceil(remainingMs / 86_400_000.0).toInt().coerceAtLeast(0)
+        val isExpired = savedRemoteClosed || remainingMs <= 0L
+
+        val nextState = BetaLifecycleState(
+            isBeta = true,
+            isExpired = isExpired,
+            isRemoteClosed = savedRemoteClosed,
+            daysRemaining = daysRemaining,
+            officialUpgradeUrl = savedUpgradeUrl,
+            closedMessage = savedMessage
+        )
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            _betaLifecycleState.value = nextState
+        }
+    }
+
     fun checkForUpdates() {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
@@ -247,6 +307,19 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
                     val obj = root.optJSONObject(channelKey) ?: return@launch
                     val serverVersionCode = obj.optInt("versionCode", 0)
                     val notes = obj.optString("releaseNotes", "Nuevas mejoras y correcciones disponibles.")
+
+                    if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+                        val betaClosed = obj.optBoolean("betaClosed", false)
+                        val betaExpiresAt = obj.optLong("betaExpiresAt", 0L)
+                        val betaOfficialUpgradeUrl = obj.optString("betaOfficialUpgradeUrl", "").ifBlank { null }
+                        val betaClosedMessage = obj.optString("betaClosedMessage", "")
+                        recomputeBetaLifecycle(
+                            remoteClosed = betaClosed,
+                            remoteExpiresAt = betaExpiresAt,
+                            remoteUrl = betaOfficialUpgradeUrl,
+                            remoteMessage = betaClosedMessage
+                        )
+                    }
                     
                     checkFirstTimeSeenVersion(notes)
 

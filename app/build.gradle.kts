@@ -14,8 +14,10 @@ android {
         applicationId = "com.example.worldcup2026"
         minSdk = 24
         targetSdk = 34
-        versionCode = 105
-        versionName = "1.9.22"
+        versionCode = 106
+        versionName = "1.9.23"
+        buildConfigField("long", "BETA_BUILD_TIME_MS", "${System.currentTimeMillis()}L")
+        buildConfigField("int", "BETA_TRIAL_DAYS", "14")
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

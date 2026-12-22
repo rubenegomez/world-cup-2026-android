@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.Alignment
 import androidx.compose.animation.core.*
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import com.example.worldcup2026.ui.CelebrationScreen
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -48,6 +49,25 @@ fun MainScreen(
     val prefs = remember { context.getSharedPreferences("world_cup_prefs", android.content.Context.MODE_PRIVATE) }
     val uiState by viewModel.uiState
     val pendingReward by viewModel.pendingRewardDialog
+    val betaState by viewModel.betaLifecycleState
+    val prodeViewModel: ProdeViewModel = viewModel()
+    val isAuthenticated by prodeViewModel.isAuthenticated.collectAsState()
+    val currentAuthEmail = com.example.worldcup2026.data.api.AuthManager.currentEmailState.value
+    val repoAuthEmail = com.example.worldcup2026.data.repository.ProdeRepository.authenticatedEmailState.value
+    val isAdminUser = remember(isAuthenticated, currentAuthEmail, repoAuthEmail) {
+        com.example.worldcup2026.data.api.AuthManager.isAdmin()
+    }
+    var isBetaAdminSigningIn by remember { mutableStateOf(false) }
+    val betaScope = rememberCoroutineScope()
+    val openOfficialUpgrade: (String) -> Unit = { url ->
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(context, "Abrí $url", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     var selectedScreen by remember { mutableIntStateOf(0) }
     var selectedTournamentName by remember { mutableStateOf("Calendario de Partidos") }
     var isWatchingAd by remember { mutableStateOf(false) }
@@ -193,7 +213,26 @@ fun MainScreen(
             val bgOverlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.82f) else MaterialTheme.colorScheme.background.copy(alpha = 0.94f)
             Box(modifier = Modifier.fillMaxSize().background(bgOverlayColor))
  
-            if (uiState is WorldCupUiState.Success && (uiState as WorldCupUiState.Success).champion != null && showCelebration) {
+            if (com.example.worldcup2026.BuildConfig.IS_BETA && !isAdminUser && betaState.isExpired) {
+                BetaExpiredMigrationScreen(
+                    state = betaState,
+                    isSigningIn = isBetaAdminSigningIn,
+                    onDownloadOfficial = { openOfficialUpgrade(betaState.officialUpgradeUrl) },
+                    onAdminSignIn = {
+                        betaScope.launch {
+                            isBetaAdminSigningIn = true
+                            try {
+                                val token = com.example.worldcup2026.data.api.AuthManager(context).signInWithGoogle()
+                                if (token != null) {
+                                    prodeViewModel.handleSignIn(token)
+                                }
+                            } finally {
+                                isBetaAdminSigningIn = false
+                            }
+                        }
+                    }
+                )
+            } else if (uiState is WorldCupUiState.Success && (uiState as WorldCupUiState.Success).champion != null && showCelebration) {
                 // Pantalla de Celebración EXCLUYENTE
                 val state = uiState as WorldCupUiState.Success
                 CelebrationScreen(
@@ -214,6 +253,7 @@ fun MainScreen(
                     containerColor = androidx.compose.ui.graphics.Color.Transparent,
                     topBar = {
                         if (selectedScreen != -1) {
+                            Column {
                             val hasLiveMatches = viewModel.liveTournaments.value.any { it.value }
                             CenterAlignedTopAppBar(
                                 title = {
@@ -293,6 +333,14 @@ fun MainScreen(
                                         }
                                     }
                                 )
+                            if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+                                BetaDaysStrip(
+                                    daysRemaining = betaState.daysRemaining,
+                                    isAdmin = isAdminUser,
+                                    onUpgradeClick = { openOfficialUpgrade(betaState.officialUpgradeUrl) }
+                                )
+                            }
+                            }
                             }
                         },
                     bottomBar = {
