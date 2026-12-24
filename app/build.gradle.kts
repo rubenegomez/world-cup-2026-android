@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.worldcup2026"
         minSdk = 24
         targetSdk = 34
-        versionCode = 106
-        versionName = "1.9.23"
+        versionCode = 107
+        versionName = "1.9.24"
         buildConfigField("long", "BETA_BUILD_TIME_MS", "${System.currentTimeMillis()}L")
         buildConfigField("int", "BETA_TRIAL_DAYS", "14")
 
