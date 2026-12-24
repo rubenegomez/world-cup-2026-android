@@ -18,6 +18,7 @@ import android.os.Build
 import android.Manifest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.worldcup2026.data.util.NotificationHelper
+import com.example.worldcup2026.data.util.TelemetryReporter
 
 class MainActivity : ComponentActivity() {
     
@@ -25,6 +26,11 @@ class MainActivity : ComponentActivity() {
         @Volatile
         var isAppInForeground: Boolean = false
             private set
+    }
+
+    override fun onStart() {
+        super.onStart()
+        TelemetryReporter.recordAppOpen(this)
     }
 
     override fun onResume() {

@@ -6,6 +6,7 @@ import com.example.worldcup2026.data.sync.SyncWorker
 import com.example.worldcup2026.data.util.NotificationHelper
 import com.example.worldcup2026.data.util.SoundManager
 import com.example.worldcup2026.data.util.AnalyticsManager
+import com.example.worldcup2026.data.util.TelemetryReporter
 import java.util.concurrent.TimeUnit
 
 class WorldCupApplication : Application() {
@@ -13,6 +14,7 @@ class WorldCupApplication : Application() {
         super.onCreate()
         com.example.worldcup2026.ui.UnityAdsManager.init(this)
         AnalyticsManager.initialize(this)
+        TelemetryReporter.init(this)
         SoundManager.init(this)
         
         // Actualizar proveedores de seguridad TLS para compatibilidad con Android 7-9 (J7 Neo / A5 Pro)

@@ -478,6 +478,15 @@ object NetworkModule {
         }
     }.build()
 
+    val telemetryHttpClient: OkHttpClient by lazy {
+        okHttpClient.newBuilder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(false)
+            .build()
+    }
+
     val apiService: WorldCupApiService by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
