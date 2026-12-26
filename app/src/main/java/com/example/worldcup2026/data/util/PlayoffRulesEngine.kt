@@ -252,10 +252,10 @@ object PlayoffRulesEngine {
                         stageName = "Supercopa Argentina",
                         tieFormat = "SINGLE_LEG",
                         venueRule = "NEUTRAL",
-                        extraTime = false,
+                        extraTime = true,
                         penaltiesEnabled = true,
-                        shortBadge = "Único · Penales",
-                        summaryText = "Partido único en sede neutral. Sin alargue: en caso de empate, definición directa por penales (5 + muerte súbita)."
+                        shortBadge = "Único · Alargue 2×15 + Pen.",
+                        summaryText = "Partido único en sede neutral. En caso de empate: alargue de 30 min (2×15') y, si persiste, penales (5 + muerte súbita)."
                     )
                     else -> null
                 }
@@ -337,6 +337,20 @@ object PlayoffRulesEngine {
                     summaryText = "Serie ida y vuelta sin ventaja deportiva ni gol de visitante. Sin alargue: si empata el global tras la vuelta, penales directos (5 + muerte súbita)."
                 )
             }
+            11, 22 -> { // Mundial de Clubes FIFA
+                if (matchday != null && matchday >= 4) {
+                    rule(
+                        stageCode = "ELIMINATORIA",
+                        stageName = "Mundial de Clubes · Fase $matchday",
+                        tieFormat = "SINGLE_LEG",
+                        venueRule = "NEUTRAL",
+                        extraTime = true,
+                        penaltiesEnabled = true,
+                        shortBadge = "Único · Alargue 2×15 + Pen.",
+                        summaryText = "Partido único en sede neutral. En caso de empate: alargue de 30 min (2×15') y, si persiste, penales (5 + muerte súbita)."
+                    )
+                } else null
+            }
             12 -> rule(
                 stageCode = "FINAL",
                 stageName = "Finalissima",
@@ -346,6 +360,16 @@ object PlayoffRulesEngine {
                 penaltiesEnabled = true,
                 shortBadge = "Único · Penales",
                 summaryText = "Partido único en sede neutral. Sin alargue: en caso de empate, penales directos (5 + muerte súbita)."
+            )
+            23 -> rule(
+                stageCode = "ELIMINATORIA",
+                stageName = "Copa Intercontinental FIFA",
+                tieFormat = "SINGLE_LEG",
+                venueRule = "NEUTRAL",
+                extraTime = true,
+                penaltiesEnabled = true,
+                shortBadge = "Único · Alargue 2×15 + Pen.",
+                summaryText = "Partido único en sede neutral. En caso de empate: alargue de 30 min (2×15') y, si persiste, penales (5 + muerte súbita)."
             )
             15 -> { // Torneo Federal A
                 when (matchday) {
@@ -370,15 +394,27 @@ object PlayoffRulesEngine {
                             summaryText = "Serie ida y vuelta con ventaja deportiva: si empata el global avanza el equipo mejor ubicado (local en la vuelta)."
                         )
                     }
-                    14, 17 -> rule(
-                        stageCode = if (matchday == 14) "FINAL_1ASC" else "FINAL_2ASC",
-                        stageName = if (matchday == 14) "Final 1.° Ascenso" else "Final 2.° Ascenso",
+                    14 -> rule(
+                        stageCode = "FINAL_1ASC",
+                        stageName = "Final 1.° Ascenso",
                         tieFormat = "SINGLE_LEG",
                         venueRule = "NEUTRAL",
                         extraTime = false,
                         penaltiesEnabled = true,
                         shortBadge = "Único · Penales",
                         summaryText = "Final a partido único en sede neutral sin ventaja deportiva. Sin alargue: penales directos (5 + muerte súbita)."
+                    )
+                    17 -> rule(
+                        stageCode = "FINAL_2ASC",
+                        stageName = "Final 2.° Ascenso (Reválida)",
+                        tieFormat = "TWO_LEGS",
+                        venueRule = "HOME_AND_AWAY",
+                        awayGoalsRule = false,
+                        sportingAdvantage = false,
+                        extraTime = false,
+                        penaltiesEnabled = true,
+                        shortBadge = "Ida/Vuelta · Penales",
+                        summaryText = "Final de Reválida ida y vuelta sin ventaja deportiva ni gol de visitante. Sin alargue: si empata el global tras la vuelta, penales directos (5 + muerte súbita)."
                     )
                     else -> null
                 }
@@ -421,10 +457,10 @@ object PlayoffRulesEngine {
                 stageName = "Supercopa Argentina · Final",
                 tieFormat = "SINGLE_LEG",
                 venueRule = "NEUTRAL",
-                extraTime = false,
+                extraTime = true,
                 penaltiesEnabled = true,
-                shortBadge = "Único · Penales",
-                summaryText = "Partido único en sede neutral. Sin alargue: en caso de empate, penales directos (5 + muerte súbita)."
+                shortBadge = "Único · Alargue 2×15 + Pen.",
+                summaryText = "Partido único en sede neutral. En caso de empate: alargue de 30 min (2×15') y, si persiste, penales (5 + muerte súbita)."
             )
             27 -> rule(
                 stageCode = "FINAL",

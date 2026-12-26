@@ -208,6 +208,58 @@ class PlayoffRulesEngineTest {
     }
 
     @Test
+    fun updatedAfaFifaRulesAndPrimeraCExcluded() {
+        // Supercopa Argentina (26 y legacy 5/105): alargue 2x15 + penales
+        val sa = PlayoffRulesEngine.getRule(26, 1)
+        assertNotNull(sa)
+        assertEquals("SINGLE_LEG", sa!!.tieFormat)
+        assertTrue(sa.extraTime)
+        assertTrue(sa.penaltiesEnabled)
+
+        val saLegacy = PlayoffRulesEngine.getRule(5, 105)
+        assertNotNull(saLegacy)
+        assertEquals("SINGLE_LEG", saLegacy!!.tieFormat)
+        assertTrue(saLegacy.extraTime)
+        assertTrue(saLegacy.penaltiesEnabled)
+
+        // Federal A: 14 único neutral penales directo; 17 ida y vuelta sin ventaja dep. penales directo
+        val fa14 = PlayoffRulesEngine.getRule(15, 14)
+        assertNotNull(fa14)
+        assertEquals("SINGLE_LEG", fa14!!.tieFormat)
+        assertFalse(fa14.extraTime)
+        assertTrue(fa14.penaltiesEnabled)
+
+        val fa17 = PlayoffRulesEngine.getRule(15, 17)
+        assertNotNull(fa17)
+        assertEquals("TWO_LEGS", fa17!!.tieFormat)
+        assertFalse(fa17.sportingAdvantage)
+        assertFalse(fa17.extraTime)
+        assertTrue(fa17.penaltiesEnabled)
+
+        // Mundial de Clubes FIFA (11, 22) y Copa Intercontinental (23)
+        listOf(11, 22).forEach { tid ->
+            assertNull(PlayoffRulesEngine.getRule(tid, 2))
+            val r = PlayoffRulesEngine.getRule(tid, 4)
+            assertNotNull(r)
+            assertEquals("SINGLE_LEG", r!!.tieFormat)
+            assertTrue(r.extraTime)
+            assertTrue(r.penaltiesEnabled)
+        }
+        val inter = PlayoffRulesEngine.getRule(23, 1)
+        assertNotNull(inter)
+        assertEquals("SINGLE_LEG", inter!!.tieFormat)
+        assertTrue(inter.extraTime)
+        assertTrue(inter.penaltiesEnabled)
+
+        // Primera C excluida explícitamente
+        listOf(9, 10).forEach { tid ->
+            listOf(1, 4, 10, 43, 101, 104).forEach { md ->
+                assertNull(PlayoffRulesEngine.getRule(tid, md))
+            }
+        }
+    }
+
+    @Test
     fun knockoutCalculatorReturnsNullOnDrawWithoutPenalties() {
         val a = team(1, "Boca Juniors")
         val b = team(2, "River Plate")
