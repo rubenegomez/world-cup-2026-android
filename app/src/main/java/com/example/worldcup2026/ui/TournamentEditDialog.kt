@@ -184,7 +184,7 @@ fun AdminEditTournamentDialog(
                                 file_extension = ".png"
                             )
                             try {
-                                val resp = com.example.worldcup2026.data.api.NetworkModule.apiService.editTournamentAdmin(email, req)
+                                val resp = com.example.worldcup2026.data.api.NetworkModule.apiService.editTournamentAdmin(req)
                                 if (resp.isSuccessful) {
                                     val body = resp.body()
                                     if (!body?.logo_url.isNullOrBlank()) {

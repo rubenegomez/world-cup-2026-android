@@ -3724,7 +3724,7 @@ fun AdminMatchDialog(
                                     android.widget.Toast.makeText(context, "Acción permitida solo para administrador autenticado", android.widget.Toast.LENGTH_SHORT).show()
                                     return@launch
                                 }
-                                val response = com.example.worldcup2026.data.api.NetworkModule.apiService.deleteMatchAdmin(match.id, email)
+                                val response = com.example.worldcup2026.data.api.NetworkModule.apiService.deleteMatchAdmin(match.id)
                                 if (response.isSuccessful) {
                                     android.widget.Toast.makeText(context, "Partido eliminado correctamente", android.widget.Toast.LENGTH_SHORT).show()
                                     onDeleteMatch?.invoke()
@@ -4109,7 +4109,7 @@ fun AdminEditTeamDialog(
                                 image_base64 = selectedImageBase64,
                                 file_extension = ".png"
                             )
-                            val resp = com.example.worldcup2026.data.api.NetworkModule.apiService.editTeamAdmin(email, req)
+                            val resp = com.example.worldcup2026.data.api.NetworkModule.apiService.editTeamAdmin(req)
                             if (resp.isSuccessful) {
                                 android.widget.Toast.makeText(context, "Equipo y escudo actualizados", android.widget.Toast.LENGTH_SHORT).show()
                                 onSuccess()

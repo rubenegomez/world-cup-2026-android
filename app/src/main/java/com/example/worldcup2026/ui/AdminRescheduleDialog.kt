@@ -70,8 +70,6 @@ fun AdminRescheduleDialog(
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var isErrorMessage by remember { mutableStateOf(false) }
 
-    val adminEmail = remember { AuthManager.getCurrentUserEmail()?.takeIf { AuthManager.isAdmin() } ?: "" }
-
     // Torneos principales para reprogramación
     val tournamentOptions = remember {
         listOf(
@@ -90,7 +88,7 @@ fun AdminRescheduleDialog(
         coroutineScope.launch {
             try {
                 val res = withContext(Dispatchers.IO) {
-                    NetworkModule.apiService.getRoundsSummary(tId, adminEmail)
+                    NetworkModule.apiService.getRoundsSummary(tId)
                 }
                 availableRounds = res.rounds
                 if (res.rounds.any { it.matchday == selectedMatchday }) {
@@ -526,7 +524,7 @@ fun AdminRescheduleDialog(
                                         is_manual_override = isOverrideChecked
                                     )
                                     val res = withContext(Dispatchers.IO) {
-                                        NetworkModule.apiService.rescheduleMatchAdmin(adminEmail, req)
+                                        NetworkModule.apiService.rescheduleMatchAdmin(req)
                                     }
                                     if (res.isSuccessful && res.body() != null) {
                                         val mData = res.body()!!
@@ -547,7 +545,7 @@ fun AdminRescheduleDialog(
                                         is_manual_override = isOverrideChecked
                                     )
                                     val res = withContext(Dispatchers.IO) {
-                                        NetworkModule.apiService.rescheduleRoundAdmin(adminEmail, req)
+                                        NetworkModule.apiService.rescheduleRoundAdmin(req)
                                     }
                                     if (res.isSuccessful && res.body() != null) {
                                         val count = res.body()!!.updated_count

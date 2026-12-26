@@ -61,54 +61,46 @@ interface WorldCupApiService {
     suspend fun updateMatchAdmin(@retrofit2.http.Body req: AdminMatchUpdateRequest): retrofit2.Response<Unit>
 
     @GET("api/admin/scrapers/status")
-    suspend fun getScrapersStatus(@Query("email") email: String): ScrapersStatusResponse
+    suspend fun getScrapersStatus(): ScrapersStatusResponse
 
     @retrofit2.http.POST("api/admin/scrapers/run")
     suspend fun runScrapersAdmin(
-        @Query("email") email: String,
         @Query("tournament_id") tournamentId: Int? = null
     ): retrofit2.Response<Unit>
 
     @retrofit2.http.POST("api/admin/scrapers/toggle")
     suspend fun toggleScraperAdmin(
-        @Query("email") email: String,
         @Query("tournament_id") tournamentId: Int,
         @Query("active") active: Boolean
     ): retrofit2.Response<Unit>
 
     @retrofit2.http.POST("api/admin/tournaments/edit")
     suspend fun editTournamentAdmin(
-        @Query("email") email: String,
         @retrofit2.http.Body req: AdminTournamentEditRequest
     ): retrofit2.Response<AdminTournamentEditResponse>
 
     @retrofit2.http.POST("api/admin/teams/edit")
     suspend fun editTeamAdmin(
-        @Query("email") email: String,
         @retrofit2.http.Body req: AdminTeamEditRequest
     ): retrofit2.Response<AdminTeamEditResponse>
 
     @retrofit2.http.DELETE("api/admin/matches/{match_id}")
     suspend fun deleteMatchAdmin(
-        @Path("match_id") matchId: Int,
-        @Query("email") email: String
+        @Path("match_id") matchId: Int
     ): retrofit2.Response<Unit>
 
     @retrofit2.http.GET("api/admin/round/summary")
     suspend fun getRoundsSummary(
-        @Query("tournament_id") tournamentId: Int,
-        @Query("email") email: String
+        @Query("tournament_id") tournamentId: Int
     ): TournamentRoundsSummaryResponse
 
     @retrofit2.http.POST("api/admin/round/reschedule")
     suspend fun rescheduleRoundAdmin(
-        @Query("email") email: String,
         @retrofit2.http.Body req: RescheduleRoundRequest
     ): retrofit2.Response<RescheduleRoundResponse>
 
     @retrofit2.http.POST("api/admin/match/reschedule")
     suspend fun rescheduleMatchAdmin(
-        @Query("email") email: String,
         @retrofit2.http.Body req: RescheduleMatchRequest
     ): retrofit2.Response<RescheduleMatchResponse>
 }
@@ -462,11 +454,48 @@ object NetworkModule {
         .registerTypeAdapter(Team::class.java, TeamDeserializer())
         .create()
 
+    private fun fetchFirebaseToken(forceRefresh: Boolean): String? = try {
+        val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (user != null) {
+            com.google.android.gms.tasks.Tasks.await(
+                user.getIdToken(forceRefresh),
+                10,
+                TimeUnit.SECONDS
+            )?.token
+        } else null
+    } catch (_: Exception) {
+        null
+    }
+
+    private val adminFirebaseAuthInterceptor = Interceptor { chain ->
+        val original = chain.request()
+        if (!original.url.encodedPath.startsWith("/api/admin/") || original.header("Authorization") != null) {
+            return@Interceptor chain.proceed(original)
+        }
+        val token = fetchFirebaseToken(false)
+        val req = if (!token.isNullOrBlank()) {
+            original.newBuilder().header("Authorization", "Bearer $token").build()
+        } else {
+            original
+        }
+        val resp = chain.proceed(req)
+        if (resp.code == 401 && !token.isNullOrBlank()) {
+            val freshToken = fetchFirebaseToken(true)
+            if (!freshToken.isNullOrBlank() && freshToken != token) {
+                resp.close()
+                val retryReq = original.newBuilder().header("Authorization", "Bearer $freshToken").build()
+                return@Interceptor chain.proceed(retryReq)
+            }
+        }
+        resp
+    }
+
     private val okHttpClient = OkHttpClient.Builder().apply {
         connectTimeout(90, TimeUnit.SECONDS)
         readTimeout(90, TimeUnit.SECONDS)
         writeTimeout(90, TimeUnit.SECONDS)
         retryOnConnectionFailure(true)
+        addInterceptor(adminFirebaseAuthInterceptor)
         connectionSpecs(listOf(
             okhttp3.ConnectionSpec.MODERN_TLS,
             okhttp3.ConnectionSpec.COMPATIBLE_TLS,

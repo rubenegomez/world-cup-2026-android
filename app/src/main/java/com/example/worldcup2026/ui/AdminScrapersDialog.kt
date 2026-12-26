@@ -43,14 +43,12 @@ fun AdminScrapersDialog(
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     var showRescheduleDialog by remember { mutableStateOf(false) }
 
-    val adminEmail = remember { AuthManager.getCurrentUserEmail()?.takeIf { AuthManager.isAdmin() } ?: "" }
-
     fun loadStatus() {
         isLoading = true
         coroutineScope.launch {
             try {
                 val res = withContext(Dispatchers.IO) {
-                    NetworkModule.apiService.getScrapersStatus(adminEmail)
+                    NetworkModule.apiService.getScrapersStatus()
                 }
                 statusList = res.scrapers
             } catch (e: Exception) {
@@ -144,7 +142,7 @@ fun AdminScrapersDialog(
                             coroutineScope.launch {
                                 try {
                                     withContext(Dispatchers.IO) {
-                                        NetworkModule.apiService.runScrapersAdmin(adminEmail, null)
+                                        NetworkModule.apiService.runScrapersAdmin(null)
                                     }
                                     feedbackMessage = "✅ Sincronización completa solicitada al servidor."
                                     loadStatus()
@@ -228,7 +226,7 @@ fun AdminScrapersDialog(
                                         coroutineScope.launch {
                                             try {
                                                 withContext(Dispatchers.IO) {
-                                                    NetworkModule.apiService.toggleScraperAdmin(adminEmail, scraper.tournament_id, newActive)
+                                                    NetworkModule.apiService.toggleScraperAdmin(scraper.tournament_id, newActive)
                                                 }
                                                 feedbackMessage = "${if (newActive) "✅ Activado" else "⏸️ Pausado"}: ${scraper.tournament_name}"
                                                 loadStatus()
@@ -243,7 +241,7 @@ fun AdminScrapersDialog(
                                         coroutineScope.launch {
                                             try {
                                                 withContext(Dispatchers.IO) {
-                                                    NetworkModule.apiService.runScrapersAdmin(adminEmail, scraper.tournament_id)
+                                                    NetworkModule.apiService.runScrapersAdmin(scraper.tournament_id)
                                                 }
                                                 feedbackMessage = "✅ Scraper de ${scraper.tournament_name} ejecutado con éxito."
                                                 loadStatus()
