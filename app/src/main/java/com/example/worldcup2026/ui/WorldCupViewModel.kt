@@ -125,7 +125,7 @@ class WorldCupViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun checkAdBlocker() {
-        if (System.currentTimeMillis() <= _adFreeUntil.value) {
+        if (com.example.worldcup2026.BuildConfig.IS_BETA || System.currentTimeMillis() <= _adFreeUntil.value) {
             _isAdBlockerDetected.value = false
             return
         }
