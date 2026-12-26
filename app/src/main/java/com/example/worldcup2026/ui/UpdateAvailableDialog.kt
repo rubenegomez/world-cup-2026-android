@@ -54,18 +54,27 @@ private fun installApkFile(context: Context, destinationFile: File) {
 }
 
 fun downloadAndInstallApk(context: Context, urlStr: String) {
-    val cleanUrl = if (urlStr.contains("?")) "$urlStr&t=${System.currentTimeMillis()}" else "$urlStr?t=${System.currentTimeMillis()}"
+    val isBeta = com.example.worldcup2026.BuildConfig.IS_BETA
+    val resolvedUrl = if (
+        isBeta &&
+        (urlStr.endsWith("/ArenaProde.apk", ignoreCase = true) || urlStr.endsWith("/ArenaProde", ignoreCase = true))
+    ) {
+        "https://ellocodelpedal.duckdns.org/download/ArenaProdeBeta.apk"
+    } else {
+        urlStr
+    }
+    val cleanUrl = if (resolvedUrl.contains("?")) "$resolvedUrl&t=${System.currentTimeMillis()}" else "$resolvedUrl?t=${System.currentTimeMillis()}"
     val uri = Uri.parse(cleanUrl)
 
     try {
-        val fileName = "ArenaProde_update.apk"
+        val fileName = if (isBeta) "ArenaProdeBeta_update.apk" else "ArenaProde_update.apk"
         val destinationFile = java.io.File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), fileName)
         if (destinationFile.exists()) {
             destinationFile.delete()
         }
 
         val request = DownloadManager.Request(uri).apply {
-            setTitle("Arena Prode - Actualización")
+            setTitle(if (isBeta) "Arena Prode BETA - Actualización" else "Arena Prode - Actualización")
             setDescription("Descargando nueva versión...")
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             setDestinationUri(Uri.fromFile(destinationFile))
@@ -333,6 +342,7 @@ private fun InAppUpdateWebDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val isBeta = com.example.worldcup2026.BuildConfig.IS_BETA
 
     var isDownloading by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
@@ -342,7 +352,17 @@ private fun InAppUpdateWebDialog(
 
     fun startApkDownload(rawUrl: String) {
         if (isDownloading) return
-        val targetUrl = if (rawUrl.endsWith(".apk", ignoreCase = true) || rawUrl.contains("/download/ArenaProde", ignoreCase = true)) {
+        val targetUrl = if (isBeta) {
+            when {
+                rawUrl.endsWith("/download/ArenaProdeBeta", ignoreCase = true) ->
+                    "https://ellocodelpedal.duckdns.org/download/ArenaProdeBeta.apk"
+                rawUrl.endsWith("/download/ArenaProde.apk", ignoreCase = true) ||
+                    rawUrl.endsWith("/download/ArenaProde", ignoreCase = true) ->
+                    updateInfo.downloadUrl.ifBlank { "https://ellocodelpedal.duckdns.org/download/ArenaProdeBeta.apk" }
+                rawUrl.endsWith(".apk", ignoreCase = true) -> rawUrl
+                else -> updateInfo.downloadUrl.ifBlank { "https://ellocodelpedal.duckdns.org/download/ArenaProdeBeta.apk" }
+            }
+        } else if (rawUrl.endsWith(".apk", ignoreCase = true) || rawUrl.contains("/download/ArenaProde", ignoreCase = true)) {
             if (rawUrl.endsWith("/download/ArenaProde", ignoreCase = true)) {
                 "https://ellocodelpedal.duckdns.org/download/ArenaProde.apk"
             } else {
@@ -352,7 +372,10 @@ private fun InAppUpdateWebDialog(
             updateInfo.downloadUrl
         }
         val cleanUrl = if (targetUrl.contains("?")) "$targetUrl&t=${System.currentTimeMillis()}" else "$targetUrl?t=${System.currentTimeMillis()}"
-        val destFile = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "ArenaProde_update.apk")
+        val destFile = File(
+            context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+            if (isBeta) "ArenaProdeBeta_update.apk" else "ArenaProde_update.apk"
+        )
 
         isDownloading = true
         progress = 0f
@@ -417,6 +440,14 @@ private fun InAppUpdateWebDialog(
         }
     }
 
+    LaunchedEffect(isBeta, updateInfo.downloadUrl) {
+        if (isBeta) {
+            startApkDownload(
+                updateInfo.downloadUrl.ifBlank { "https://ellocodelpedal.duckdns.org/download/ArenaProdeBeta.apk" }
+            )
+        }
+    }
+
     Dialog(
         onDismissRequest = {
             if (!isDownloading && !updateInfo.isMandatory) onClose()
@@ -444,7 +475,7 @@ private fun InAppUpdateWebDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Arena Prode · Descarga Oficial",
+                                text = if (isBeta) "Arena Prode BETA · Descarga Beta" else "Arena Prode · Descarga Oficial",
                                 color = Color(0xFFFFD700),
                                 fontWeight = FontWeight.Black,
                                 fontSize = 14.sp
@@ -498,7 +529,10 @@ private fun InAppUpdateWebDialog(
                                         return false
                                     }
                                 }
-                                loadUrl("https://ellocodelpedal.duckdns.org/arena.html")
+                                loadUrl(
+                                    if (isBeta) "https://ellocodelpedal.duckdns.org/beta/arena.html"
+                                    else "https://ellocodelpedal.duckdns.org/arena.html"
+                                )
                             }
                         },
                         onRelease = { webView ->
@@ -507,14 +541,16 @@ private fun InAppUpdateWebDialog(
                         }
                     )
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0xFF0D121D))
-                            .padding(vertical = 4.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AdmobBanner()
+                    if (!isBeta) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFF0D121D))
+                                .padding(vertical = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AdmobBanner()
+                        }
                     }
                 }
 
@@ -536,7 +572,11 @@ private fun InAppUpdateWebDialog(
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    text = "Descargando archivo:\nArenaProde_v${updateInfo.versionName}.apk",
+                                    text = if (isBeta) {
+                                        "Descargando archivo:\nArenaProdeBeta_v${updateInfo.versionName}.apk"
+                                    } else {
+                                        "Descargando archivo:\nArenaProde_v${updateInfo.versionName}.apk"
+                                    },
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp

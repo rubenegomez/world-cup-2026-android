@@ -88,7 +88,12 @@ fun AboutScreen() {
                     ) {
                         Button(
                             onClick = {
-                                openDownloadUrlInChromeOrFallback(context, "https://ellocodelpedal.duckdns.org/download/ArenaProde.apk")
+                                val apkUrl = if (com.example.worldcup2026.BuildConfig.IS_BETA) {
+                                    "https://ellocodelpedal.duckdns.org/download/ArenaProdeBeta.apk"
+                                } else {
+                                    "https://ellocodelpedal.duckdns.org/download/ArenaProde.apk"
+                                }
+                                openDownloadUrlInChromeOrFallback(context, apkUrl)
                             },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(14.dp),
