@@ -2987,14 +2987,7 @@ fun LigaPlayoffsView(
         else -> octavosLlaves
     }
 
-    val torneoLabel = if (isClausuraPlayoffs) "Clausura 2027" else "Apertura 2027"
-    val explicacionRonda = when (ronda) {
-        "OCTAVOS" -> "$torneoLabel · Clasifican los 16 mejores de la tabla única. Partido único en la cancha del mejor ubicado."
-        "CUARTOS" -> "$torneoLabel · Partido único en la cancha del mejor clasificado de la fase regular."
-        "SEMIFINAL" -> "$torneoLabel · Partido único en sede neutral. En caso de igualdad: alargue y penales."
-        "FINAL" -> "🏆 El campeón clasifica a fase de grupos de Copa Libertadores 2028 y al Trofeo de Campeones 2027."
-        else -> ""
-    }
+    val explicacionRonda = com.example.worldcup2026.data.util.PlayoffRulesEngine.getLpfRoundExplanation(ronda, isClausuraPlayoffs)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -3055,6 +3048,19 @@ fun PlayoffCard(
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             val m = llave.match
+            val llaveRule = remember(m) {
+                if (m != null) {
+                    com.example.worldcup2026.data.util.PlayoffRulesEngine.resolve(m)
+                } else {
+                    val mdFallback = when {
+                        llave.titulo.contains("CUARTO", ignoreCase = true) -> 102
+                        llave.titulo.contains("SEMI", ignoreCase = true) -> 103
+                        llave.titulo.contains("FINAL", ignoreCase = true) -> 104
+                        else -> 101
+                    }
+                    com.example.worldcup2026.data.util.PlayoffRulesEngine.getRule(5, mdFallback)
+                }
+            }
             val matchHomeIsLocal = m != null && (
                 isSamePlayoffTeam(llave.localTeam, m.homeTeam) ||
                     (!isSamePlayoffTeam(llave.visitTeam, m.homeTeam) && isSamePlayoffTeam(llave.visitTeam, m.awayTeam))
@@ -3209,6 +3215,14 @@ fun PlayoffCard(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFFFD54F)
+                    )
+                } else if (llaveRule != null && llaveRule.shortBadge.isNotBlank()) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = llaveRule.shortBadge,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFCE93D8)
                     )
                 }
             }
@@ -4396,6 +4410,7 @@ fun TournamentFixtureView(
                         item {
                             FixtureMatchCard(
                                 match = finalMatch,
+                                allMatches = matches,
                                 onClick = { onMatchClick(finalMatch) }
                             )
                         }
@@ -4412,6 +4427,7 @@ fun TournamentFixtureView(
                     items(matchesForSelectedMatchday) { match ->
                         FixtureMatchCard(
                             match = match,
+                            allMatches = matches,
                             onClick = { onMatchClick(match) }
                         )
                     }
@@ -4424,10 +4440,14 @@ fun TournamentFixtureView(
 @Composable
 fun FixtureMatchCard(
     match: Match,
+    allMatches: List<Match> = emptyList(),
     onClick: () -> Unit = {}
 ) {
     val isLive = match.isMatchLive()
     val isFinished = !match.isFutureMatch() && match.status.uppercase() in listOf("FINISHED", "FT", "FINALIZADO")
+    val playoffCtx = remember(match, allMatches) {
+        com.example.worldcup2026.data.util.PlayoffRulesEngine.resolve(match, allMatches)
+    }
 
     Card(
         modifier = Modifier
@@ -4523,9 +4543,14 @@ fun FixtureMatchCard(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isFinished || isLive) {
+                        val scoreText = if (match.homePenalties != null && match.awayPenalties != null) {
+                            "${match.homeScore ?: 0} - ${match.awayScore ?: 0} (${match.homePenalties}-${match.awayPenalties} pen.)"
+                        } else {
+                            "${match.homeScore ?: 0} - ${match.awayScore ?: 0}"
+                        }
                         Text(
-                            text = "${match.homeScore ?: 0} - ${match.awayScore ?: 0}",
-                            fontSize = 13.sp,
+                            text = scoreText,
+                            fontSize = if (match.homePenalties != null && match.awayPenalties != null) 11.sp else 13.sp,
                             fontWeight = FontWeight.Black,
                             color = if (isLive) Color(0xFFE53935) else Color(0xFFFFC107)
                         )
@@ -4564,6 +4589,55 @@ fun FixtureMatchCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
+                }
+            }
+
+            if (playoffCtx != null) {
+                val legTag = when {
+                    playoffCtx.tieFormat == "TWO_LEGS" && playoffCtx.legNumber == 1 -> "IDA"
+                    playoffCtx.tieFormat == "TWO_LEGS" && playoffCtx.legNumber == 2 -> "VUELTA"
+                    playoffCtx.tieFormat == "TWO_LEGS" -> "IDA/VUELTA"
+                    else -> "ÚNICO"
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        color = Color(0xFFFFD700).copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(4.dp)
+                    ) {
+                        Text(
+                            text = legTag,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFFFFD700),
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                        )
+                    }
+                    if (playoffCtx.shortBadge.isNotBlank()) {
+                        Text(
+                            text = playoffCtx.shortBadge,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFFCE93D8),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    }
+                    if (playoffCtx.legNumber == 2 && playoffCtx.aggregateHome != null && playoffCtx.aggregateAway != null) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = "Global ${playoffCtx.aggregateHome} - ${playoffCtx.aggregateAway}",
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFF80DEEA)
+                        )
+                    }
                 }
             }
 

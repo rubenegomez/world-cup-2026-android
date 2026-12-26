@@ -25,8 +25,10 @@ object KnockoutCalculator {
         5 to listOf(listOf(101, 102, 103, 104), listOf(201, 202, 203, 204)),
         3 to listOf(listOf(10, 11, 12, 13)),
         4 to listOf(listOf(8, 9, 10, 11, 12)),
+        7 to listOf(listOf(101, 102, 103, 104)),
         8 to listOf(listOf(43, 44, 45)),
-        15 to listOf(listOf(10, 11, 12, 13, 14), listOf(15, 16, 17))
+        15 to listOf(listOf(10, 11, 12, 13, 14), listOf(15, 16, 17)),
+        33 to listOf(listOf(1, 2))
     )
 
     fun isPlaceholderTeam(team: Team?): Boolean {
@@ -227,7 +229,14 @@ object KnockoutCalculator {
     fun getSeriesWinner(seriesMatches: List<Match>): Team? {
         if (seriesMatches.isEmpty()) return null
         if (seriesMatches.any { !it.status.equals("Finished", ignoreCase = true) }) return null
-        if (seriesMatches.size == 1) return getWinner(seriesMatches[0])
+        val first = seriesMatches.first()
+        val rule = PlayoffRulesEngine.getRule(first.tournament_id, first.matchday, first.id)
+        if (rule?.tieFormat == "TWO_LEGS" && seriesMatches.size < 2) return null
+        if (seriesMatches.size == 1) {
+            val winner = getWinner(first)
+            if (winner != null) return winner
+            return if (rule?.sportingAdvantage == true && rule.penaltiesEnabled == false) first.homeTeam else null
+        }
 
         val sorted = seriesMatches.sortedWith(compareBy({ it.date ?: "" }, { it.id }))
         val teamA = sorted.first().homeTeam
@@ -250,30 +259,45 @@ object KnockoutCalculator {
             goalsB > goalsA -> teamB
             else -> {
                 val last = sorted.last()
-                val hp = last.homePenalties ?: 0
-                val ap = last.awayPenalties ?: 0
-                if (hp > ap) last.homeTeam else if (ap > hp) last.awayTeam else getWinner(last)
+                val hp = last.homePenalties
+                val ap = last.awayPenalties
+                when {
+                    hp != null && ap != null && hp > ap -> last.homeTeam
+                    hp != null && ap != null && ap > hp -> last.awayTeam
+                    rule?.sportingAdvantage == true -> last.homeTeam
+                    else -> null
+                }
             }
         }
     }
 
     fun getWinner(match: Match?): Team? {
         if (match == null || !match.status.equals("Finished", ignoreCase = true)) return null
-        val h = match.homeScore ?: 0
-        val a = match.awayScore ?: 0
-        return if (h > a) match.homeTeam
-               else if (a > h) match.awayTeam
-               else if ((match.homePenalties ?: 0) > (match.awayPenalties ?: 0)) match.homeTeam
-               else match.awayTeam
+        val h = match.homeScore ?: return null
+        val a = match.awayScore ?: return null
+        val hp = match.homePenalties
+        val ap = match.awayPenalties
+        return when {
+            h > a -> match.homeTeam
+            a > h -> match.awayTeam
+            hp != null && ap != null && hp > ap -> match.homeTeam
+            hp != null && ap != null && ap > hp -> match.awayTeam
+            else -> null
+        }
     }
 
     private fun getLoser(match: Match?): Team? {
         if (match == null || !match.status.equals("Finished", ignoreCase = true)) return null
-        val h = match.homeScore ?: 0
-        val a = match.awayScore ?: 0
-        return if (h < a) match.homeTeam
-               else if (a < h) match.awayTeam
-               else if ((match.homePenalties ?: 0) < (match.awayPenalties ?: 0)) match.homeTeam
-               else match.awayTeam
+        val h = match.homeScore ?: return null
+        val a = match.awayScore ?: return null
+        val hp = match.homePenalties
+        val ap = match.awayPenalties
+        return when {
+            h < a -> match.homeTeam
+            a < h -> match.awayTeam
+            hp != null && ap != null && hp < ap -> match.homeTeam
+            hp != null && ap != null && ap < hp -> match.awayTeam
+            else -> null
+        }
     }
 }

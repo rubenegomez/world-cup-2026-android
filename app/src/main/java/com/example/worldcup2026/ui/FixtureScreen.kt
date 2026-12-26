@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -45,9 +46,7 @@ import kotlinx.coroutines.launch
 private var savedPredictionsCount = 0
 
 fun isKnockoutMatch(match: Match): Boolean {
-    val tId = match.tournament_id ?: 1
-    val groupName = match.homeTeam.group
-    return (tId == 1 && match.id in 73..104) || (tId == 3 && groupName.equals("Eliminación", ignoreCase = true))
+    return com.example.worldcup2026.data.util.PlayoffRulesEngine.isKnockoutMatch(match)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -675,6 +674,7 @@ fun MatchCard(
 ) {
     var showTeamStats by remember { mutableStateOf(false) }
     var showGameRules by remember { mutableStateOf(false) }
+    var showPlayoffRuleDetail by remember { mutableStateOf(false) }
     var isEditingProde by remember { mutableStateOf(false) }
     var editingTeamTarget by remember { mutableStateOf<Team?>(null) }
     val isAdmin = com.example.worldcup2026.data.api.AuthManager.isAdmin()
@@ -738,25 +738,20 @@ fun MatchCard(
         label = "pulseAlpha"
     )
 
-    // Cálculo de ganador/clasificado para torneos con eliminación directa (mata-mata)
-    val isKnockout = match.tournament_id in listOf(1, 3, 4, 6, 12, 16, 24, 26, 27, 33, 34) || (match.tournament_id == 5 && (match.matchday ?: 0) >= 101)
+    // Motor centralizado de reglas de playoffs (backend + fallback offline)
+    val playoffCtx = remember(match, allMatches) {
+        com.example.worldcup2026.data.util.PlayoffRulesEngine.resolve(match, allMatches)
+    }
+    val isKnockout = playoffCtx != null
     val isFinished = statusUpper == "FINISHED"
     val homePen = match.homePenalties
     val awayPen = match.awayPenalties
     val homeSc = match.homeScore
     val awaySc = match.awayScore
 
-    val isHomeQualified = isFinished && isKnockout && when {
-        homePen != null && awayPen != null && homePen != awayPen -> homePen > awayPen
-        homeSc != null && awaySc != null && homeSc != awaySc -> homeSc > awaySc
-        else -> false
-    }
-
-    val isAwayQualified = isFinished && isKnockout && when {
-        homePen != null && awayPen != null && homePen != awayPen -> awayPen > homePen
-        homeSc != null && awaySc != null && homeSc != awaySc -> awaySc > homeSc
-        else -> false
-    }
+    val isHomeQualified = isFinished && isKnockout && playoffCtx?.qualifiedTeamId != null && playoffCtx.qualifiedTeamId == match.homeTeam.id
+    val isAwayQualified = isFinished && isKnockout && playoffCtx?.qualifiedTeamId != null && playoffCtx.qualifiedTeamId == match.awayTeam.id
+    val hasPenalties = homePen != null || awayPen != null
 
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -1121,6 +1116,81 @@ fun MatchCard(
                     }
                 }
             }
+
+            if (playoffCtx != null) {
+                val legPillLabel = when {
+                    playoffCtx.tieFormat == "TWO_LEGS" && playoffCtx.legNumber == 1 -> "IDA"
+                    playoffCtx.tieFormat == "TWO_LEGS" && playoffCtx.legNumber == 2 -> "VUELTA"
+                    playoffCtx.tieFormat == "TWO_LEGS" -> "IDA Y VUELTA"
+                    else -> "PARTIDO ÚNICO"
+                }
+                val ruleColor = when {
+                    playoffCtx.extraTime -> Color(0xFFCE93D8)
+                    playoffCtx.sportingAdvantage && !playoffCtx.penaltiesEnabled -> Color(0xFF81D4FA)
+                    else -> Color(0xFFF48FB1)
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showPlayoffRuleDetail = !showPlayoffRuleDetail },
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFFFD700).copy(alpha = 0.14f),
+                            border = androidx.compose.foundation.BorderStroke(0.5.dp, Color(0xFFFFD700).copy(alpha = 0.45f))
+                        ) {
+                            Text(
+                                text = legPillLabel,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color(0xFFFFD700),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                        if (playoffCtx.shortBadge.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = ruleColor.copy(alpha = 0.16f),
+                                border = androidx.compose.foundation.BorderStroke(0.5.dp, ruleColor.copy(alpha = 0.45f))
+                            ) {
+                                Text(
+                                    text = playoffCtx.shortBadge,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ruleColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                    if (showPlayoffRuleDetail && playoffCtx.summaryText.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color.White.copy(alpha = 0.06f),
+                            border = androidx.compose.foundation.BorderStroke(0.5.dp, ruleColor.copy(alpha = 0.35f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = playoffCtx.summaryText,
+                                fontSize = 10.sp,
+                                color = Color.White.copy(alpha = 0.85f),
+                                lineHeight = 14.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
             
             Spacer(modifier = Modifier.height(12.dp))
             
@@ -1129,8 +1199,6 @@ fun MatchCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                val hasPenalties = homePen != null || awayPen != null
-
                 TeamMatchInfo(
                     team = match.homeTeam,
                     score = match.getDisplayHomeScore(),
@@ -1159,12 +1227,17 @@ fun MatchCard(
                             )
                         }
                         statusUpper == "FINISHED" -> {
+                            val finLabel = when {
+                                playoffCtx?.resolutionMethod == "PENALTIES" || hasPenalties -> "FINALIZADO (PEN.)"
+                                playoffCtx?.resolutionMethod == "EXTRA_TIME" -> "FINALIZADO (T.E.)"
+                                else -> "FINALIZADO"
+                            }
                             Text(
-                                text = "FINALIZADO",
+                                text = finLabel,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFF4CAF50),
                                 fontWeight = FontWeight.Black,
-                                fontSize = 11.sp,
+                                fontSize = 10.5.sp,
                                 modifier = Modifier.padding(bottom = 4.dp)
                             )
                             Text(
@@ -1186,7 +1259,8 @@ fun MatchCard(
                             MatchLiveStatusBadge(
                                 statusUpper = rawStatusUpper,
                                 clock = match.clock,
-                                parsedStartDate = parsedStartDate
+                                parsedStartDate = parsedStartDate,
+                                allowExtraTime = playoffCtx?.canHaveExtraTimeNow == true
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -1219,6 +1293,45 @@ fun MatchCard(
                     isQualified = isAwayQualified,
                     onEditTeam = if (isAdmin) { { editingTeamTarget = match.awayTeam } } else null
                 )
+            }
+
+            if (playoffCtx?.tieFormat == "TWO_LEGS") {
+                Spacer(modifier = Modifier.height(8.dp))
+                when {
+                    playoffCtx.legNumber == 2 && playoffCtx.aggregateHome != null && playoffCtx.aggregateAway != null -> {
+                        val aggH = playoffCtx.aggregateHome
+                        val aggA = playoffCtx.aggregateAway
+                        val tieSuffix = if (aggH == aggA && !hasPenalties) {
+                            when {
+                                playoffCtx.canHaveExtraTimeNow -> " · Empate → Alargue 2×15'"
+                                playoffCtx.canHavePenaltiesNow -> " · Empate → Penales"
+                                playoffCtx.sportingAdvantage -> " · Empate → Ventaja Dep."
+                                else -> ""
+                            }
+                        } else ""
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color(0xFF00E5FF).copy(alpha = 0.12f),
+                            border = androidx.compose.foundation.BorderStroke(0.6.dp, Color(0xFF00E5FF).copy(alpha = 0.45f))
+                        ) {
+                            Text(
+                                text = "GLOBAL: $aggH - $aggA$tieSuffix",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color(0xFF80DEEA),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    playoffCtx.legNumber == 1 -> {
+                        Text(
+                            text = "Partido de Ida · Define en la vuelta",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White.copy(alpha = 0.6f)
+                        )
+                    }
+                }
             }
  
             val hasLiveEvents = remember(match.events, match.scorers) {
@@ -1319,10 +1432,17 @@ fun MatchCard(
             val showPenaltyShootout = (match.status.uppercase() == "FINISHED" && hasPenaltiesData) || isLivePenalties
 
             if (showPenaltyShootout) {
+                val initialKicks = playoffCtx?.penaltyInitialKicks ?: 5
                 Spacer(modifier = Modifier.height(16.dp))
                 HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.1f))
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("TANDA DE PENALES", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = Color(0xFFFFD700), letterSpacing = 1.sp)
+                Text(
+                    "TANDA DE PENALES · $initialKicks + MUERTE SÚBITA",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Black,
+                    color = Color(0xFFFFD700),
+                    letterSpacing = 0.8.sp
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 
                 val homeSequence = remember(match.events, match.homePenalties) {
@@ -1347,7 +1467,7 @@ fun MatchCard(
                     }
                     if (list.isEmpty() && match.homePenalties != null) {
                         val scored = match.homePenalties
-                        val total = if (scored >= 5) scored + 1 else 5
+                        val total = if (scored >= initialKicks) scored + 1 else initialKicks
                         repeat(scored) { list.add(true) }
                         repeat(total - scored) { list.add(false) }
                         val seedRandom = java.util.Random(match.id.toLong() + 200)
@@ -1378,7 +1498,7 @@ fun MatchCard(
                     }
                     if (list.isEmpty() && match.awayPenalties != null) {
                         val scored = match.awayPenalties
-                        val total = if (scored >= 5) scored + 1 else 5
+                        val total = if (scored >= initialKicks) scored + 1 else initialKicks
                         repeat(scored) { list.add(true) }
                         repeat(total - scored) { list.add(false) }
                         val seedRandom = java.util.Random(match.id.toLong() + 300)
@@ -1387,63 +1507,78 @@ fun MatchCard(
                     list
                 }
 
+                val homeSplit = remember(homeSequence, initialKicks) {
+                    com.example.worldcup2026.data.util.PlayoffRulesEngine.splitPenaltySequence(homeSequence, initialKicks)
+                }
+                val awaySplit = remember(awaySequence, initialKicks) {
+                    com.example.worldcup2026.data.util.PlayoffRulesEngine.splitPenaltySequence(awaySequence, initialKicks)
+                }
+                val hasSuddenDeath = homeSplit.suddenDeath.isNotEmpty() || awaySplit.suddenDeath.isNotEmpty()
+                val penScrollState = androidx.compose.foundation.rememberScrollState()
+
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = match.homeTeam.name,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 12.sp,
-                            modifier = Modifier.width(110.dp),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                    @Composable
+                    fun PenaltyTeamRow(teamName: String, split: com.example.worldcup2026.data.util.PlayoffRulesEngine.SplitPenalties) {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            homeSequence.forEach { isGoal ->
-                                PenaltyBall(isGoal = isGoal)
-                            }
-                            repeat((5 - homeSequence.size).coerceAtLeast(0)) {
-                                PenaltyBall(isGoal = null)
+                            Text(
+                                text = teamName,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 12.sp,
+                                modifier = Modifier.width(100.dp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .horizontalScroll(penScrollState),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                split.regular.forEach { isGoal ->
+                                    PenaltyBall(isGoal = isGoal)
+                                }
+                                repeat((initialKicks - split.regular.size).coerceAtLeast(0)) {
+                                    PenaltyBall(isGoal = null)
+                                }
+                                if (hasSuddenDeath) {
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(horizontal = 3.dp)
+                                            .width(1.dp)
+                                            .height(18.dp)
+                                            .background(Color(0xFFFFD700).copy(alpha = 0.5f))
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        color = Color(0xFFFFD700).copy(alpha = 0.16f)
+                                    ) {
+                                        Text(
+                                            text = "MS",
+                                            fontSize = 8.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = Color(0xFFFFD700),
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                    split.suddenDeath.forEach { isGoal ->
+                                        PenaltyBall(isGoal = isGoal)
+                                    }
+                                }
                             }
                         }
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = match.awayTeam.name,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 12.sp,
-                            modifier = Modifier.width(110.dp),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            awaySequence.forEach { isGoal ->
-                                PenaltyBall(isGoal = isGoal)
-                            }
-                            repeat((5 - awaySequence.size).coerceAtLeast(0)) {
-                                PenaltyBall(isGoal = null)
-                            }
-                        }
-                    }
+                    PenaltyTeamRow(match.homeTeam.name, homeSplit)
+                    PenaltyTeamRow(match.awayTeam.name, awaySplit)
                 }
             }
 
@@ -1767,20 +1902,19 @@ fun MatchCard(
                 }
             }
 
-            val isDrawPrediction = match.predictedWinner == "E" || 
-                (match.predictedHomeScore != null && 
-                 match.predictedAwayScore != null && 
-                 match.predictedHomeScore == match.predictedAwayScore)
-
-            val showPredictionPenalties = !matchHasStarted && 
-                isDrawPrediction && 
-                match.id >= 73
+            val showPredictionPenalties = !matchHasStarted &&
+                com.example.worldcup2026.data.util.PlayoffRulesEngine.shouldShowPenaltyPrediction(match, allMatches)
 
             if (showPredictionPenalties) {
                 Spacer(modifier = Modifier.height(16.dp))
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("PRONÓSTICO TANDA DE PENALES", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "PRONÓSTICO TANDA DE PENALES (${playoffCtx?.penaltyInitialKicks ?: 5} + MUERTE SÚBITA)",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -3562,7 +3696,8 @@ fun MatchCountdownBadge(parsedStartDate: java.time.LocalDateTime?, rawDate: Stri
 fun MatchLiveStatusBadge(
     statusUpper: String,
     clock: String?,
-    parsedStartDate: java.time.LocalDateTime?
+    parsedStartDate: java.time.LocalDateTime?,
+    allowExtraTime: Boolean = false
 ) {
     var currentTime by remember { mutableStateOf(java.time.LocalDateTime.now()) }
     
@@ -3639,9 +3774,11 @@ fun MatchLiveStatusBadge(
                         String.format(java.util.Locale.US, "2do T %02d:%02d", m, s) to Color(0xFF4CAF50)
                     }
                     else -> {
-                        // Adición 2T: 90+m hasta un máximo de 15 minutos
+                        // Adición 2T: 90+m hasta un máximo de 15 minutos; si hay alargue habilitado mostrar Alargue 2×15'
                         val addMin = (elapsedSeconds - 109 * 60) / 60
-                        if (addMin <= 15) {
+                        if (allowExtraTime && elapsedSeconds in (109 * 60)..(145 * 60)) {
+                            "Alargue 2×15'" to Color(0xFF9C27B0)
+                        } else if (addMin <= 15) {
                             "2do T 90'+$addMin" to Color(0xFF4CAF50)
                         } else {
                             "2do T Cumplido" to Color(0xFFFF9800)

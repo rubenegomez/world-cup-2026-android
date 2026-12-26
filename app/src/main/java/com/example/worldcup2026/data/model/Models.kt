@@ -23,6 +23,35 @@ data class Group(
     val teams: List<Team>
 )
 
+data class PlayoffContext(
+    @com.google.gson.annotations.SerializedName("is_knockout") val isKnockout: Boolean = true,
+    @com.google.gson.annotations.SerializedName("stage_code") val stageCode: String = "",
+    @com.google.gson.annotations.SerializedName("stage_name") val stageName: String = "",
+    @com.google.gson.annotations.SerializedName("tie_format") val tieFormat: String = "SINGLE_LEG",
+    @com.google.gson.annotations.SerializedName("venue_rule") val venueRule: String = "NEUTRAL",
+    @com.google.gson.annotations.SerializedName("away_goals_rule") val awayGoalsRule: Boolean = false,
+    @com.google.gson.annotations.SerializedName("sporting_advantage") val sportingAdvantage: Boolean = false,
+    @com.google.gson.annotations.SerializedName("extra_time") val extraTime: Boolean = false,
+    @com.google.gson.annotations.SerializedName("extra_time_minutes") val extraTimeMinutes: Int = 0,
+    @com.google.gson.annotations.SerializedName("extra_time_halves") val extraTimeHalves: Int = 0,
+    @com.google.gson.annotations.SerializedName("penalties_enabled") val penaltiesEnabled: Boolean = true,
+    @com.google.gson.annotations.SerializedName("penalty_initial_kicks") val penaltyInitialKicks: Int = 5,
+    @com.google.gson.annotations.SerializedName("penalty_sudden_death") val penaltySuddenDeath: Boolean = true,
+    @com.google.gson.annotations.SerializedName("short_badge") val shortBadge: String = "",
+    @com.google.gson.annotations.SerializedName("summary_text") val summaryText: String = "",
+    @com.google.gson.annotations.SerializedName("leg_number") val legNumber: Int? = null,
+    @com.google.gson.annotations.SerializedName("total_legs") val totalLegs: Int = 1,
+    @com.google.gson.annotations.SerializedName("partner_match_id") val partnerMatchId: Int? = null,
+    @com.google.gson.annotations.SerializedName("aggregate_home") val aggregateHome: Int? = null,
+    @com.google.gson.annotations.SerializedName("aggregate_away") val aggregateAway: Int? = null,
+    @com.google.gson.annotations.SerializedName("can_have_extra_time_now") val canHaveExtraTimeNow: Boolean = false,
+    @com.google.gson.annotations.SerializedName("can_have_penalties_now") val canHavePenaltiesNow: Boolean = false,
+    @com.google.gson.annotations.SerializedName("series_status") val seriesStatus: String = "SINGLE_MATCH",
+    @com.google.gson.annotations.SerializedName("qualified_team_id") val qualifiedTeamId: Int? = null,
+    @com.google.gson.annotations.SerializedName("qualified_team_name") val qualifiedTeamName: String? = null,
+    @com.google.gson.annotations.SerializedName("resolution_method") val resolutionMethod: String? = null
+)
+
 data class Match(
     val id: Int,
     val tournament_id: Int? = null,
@@ -52,7 +81,8 @@ data class Match(
     val events: List<String> = emptyList(),
     val vipStats: String? = null,
     val clock: String? = null,
-    val is_featured: Boolean = false
+    val is_featured: Boolean = false,
+    val playoff: PlayoffContext? = null
 )
 
 
