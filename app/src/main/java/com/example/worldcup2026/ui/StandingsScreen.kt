@@ -57,6 +57,7 @@ enum class TournamentFormat {
     PRIMERA_NACIONAL,
     PRIMERA_B,
     PRIMERA_C,
+    BRASILEIRAO,
     TORNEO_FEDERAL_A,
     COPA_DIRECTA,
     COPA_INTERCONTINENTAL
@@ -281,11 +282,12 @@ fun StandingsScreen(
             6 -> TournamentFormat.COPA_DIRECTA
             7 -> TournamentFormat.PRIMERA_NACIONAL
             8 -> TournamentFormat.PRIMERA_B
-            9, 10 -> TournamentFormat.PRIMERA_C
+            9 -> TournamentFormat.BRASILEIRAO
+            10 -> TournamentFormat.PRIMERA_C
             15 -> TournamentFormat.TORNEO_FEDERAL_A
             12 -> TournamentFormat.WORLD_CUP
             13, 18 -> TournamentFormat.COPA_INTERCONTINENTAL
-            14, 19, 21 -> TournamentFormat.COPA_DIRECTA
+            14, 19, 21, 28, 99 -> TournamentFormat.COPA_DIRECTA
             else -> TournamentFormat.LIGA_PROFESIONAL
         }
     }
@@ -300,6 +302,7 @@ fun StandingsScreen(
         TournamentFormat.TORNEO_FEDERAL_A       -> listOf("CAMPEONATO A", "CAMPEONATO B", "REVÁLIDA A", "REVÁLIDA B", "GOLEADORES", "FIXTURE")
         TournamentFormat.PRIMERA_B              -> listOf("TABLA GENERAL", "REDUCIDO", "GOLEADORES", "FIXTURE")
         TournamentFormat.PRIMERA_C              -> listOf("ZONA A", "ZONA B", "GOLEADORES", "FIXTURE")
+        TournamentFormat.BRASILEIRAO            -> listOf("TABLA GENERAL", "GOLEADORES", "FIXTURE")
         TournamentFormat.COPA_DIRECTA,
         TournamentFormat.COPA_INTERCONTINENTAL  -> listOf("FIXTURE", "GOLEADORES")
     }
@@ -425,6 +428,13 @@ fun StandingsScreen(
                     }
                 }
             }
+            TournamentFormat.BRASILEIRAO -> {
+                mapOf(
+                    "Tabla General" to rawTeams.map {
+                        it.copy(group = "Tabla General", players = it.players ?: emptyList())
+                    }
+                )
+            }
             TournamentFormat.SUDAMERICANA -> {
                 val teamsMap = rawTeams.associateBy { it.name.trim().lowercase() }
                 SUDAMERICANA_GROUPS_DATA.mapValues { (grpName, rows) ->
@@ -540,12 +550,13 @@ fun StandingsScreen(
                     val wasFixture = currentTabTitle == "FIXTURE" || initialTabName == "FIXTURE"
                     tournamentId = newId
                     selectedTab = if (wasFixture) {
-                        val newIsCopaDirecta = newId in listOf(6, 13, 14, 18, 19, 21)
+                        val newIsCopaDirecta = newId in listOf(6, 13, 14, 18, 19, 21, 28, 99)
                         if (newIsCopaDirecta) 0 else when (newId) {
                             1, 3, 4, 30, 31, 32, 12 -> 3
                             5, 7 -> 4
                             15 -> 5
-                            8, 9, 10 -> 3
+                            8, 10 -> 3
+                            9 -> 2
                             else -> 2
                         }
                     } else 0
@@ -931,6 +942,13 @@ fun getQualificationColor(format: TournamentFormat, position: Int, totalTeams: I
             in 2..7 -> Color(0xFF2196F3) // Reducido 2º Ascenso
             totalTeams -> Color(0xFFF44336) // Desafiliación / Descenso
             else    -> Color.Transparent
+        }
+        TournamentFormat.BRASILEIRAO -> when {
+            position in 1..4 -> Color(0xFF4CAF50) // Libertadores Fase de Grupos
+            position in 5..6 -> Color(0xFF2196F3) // Pre-Libertadores
+            position in 7..12 -> Color(0xFFFFB300) // Copa Sudamericana
+            totalTeams >= 17 && position >= totalTeams - 3 -> Color(0xFFF44336) // Descenso Serie B
+            else -> Color.Transparent
         }
         TournamentFormat.WORLD_CUP -> when (position) {
             1, 2 -> Color(0xFF4CAF50)
@@ -1568,6 +1586,57 @@ fun GroupStandingsTable(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "21.°-22.°: Descenso a Primera C Metropolitana",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 11.sp
+                    )
+                }
+            }
+        }
+
+        if (tournamentFormat == TournamentFormat.BRASILEIRAO) {
+            Spacer(modifier = Modifier.height(10.dp))
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Spacer(modifier = Modifier.height(8.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.size(9.dp).background(Color(0xFF4CAF50), CircleShape))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "1.°-4.°: Copa Libertadores (Fase de Grupos)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 11.sp
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.size(9.dp).background(Color(0xFF2196F3), CircleShape))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "5.°-6.°: Pre-Libertadores",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 11.sp
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.size(9.dp).background(Color(0xFFFFB300), CircleShape))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "7.°-12.°: Copa Sudamericana",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 11.sp
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(modifier = Modifier.size(9.dp).background(Color(0xFFF44336), CircleShape))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "17.°-20.°: Descenso a Serie B",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 11.sp
